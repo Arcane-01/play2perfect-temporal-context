@@ -154,8 +154,7 @@ SuperDex gap.
   restores most of the success rate. The task setup is documented in
   [`ISAAC_TASK_SPEC.md`](../superdex_eval/ISAAC_TASK_SPEC.md).
 
-## Credits
+## Attribution
 
-Everything outside
-`scripts/history_experiment/`, `mujoco_eval/` and `superdex_eval/` is from the original
-[Play2Perfect](https://arxiv.org/abs/2606.26428) release (MIT license).
+Everything outside `scripts/history_experiment/`, `mujoco_eval/` and `superdex_eval/` is from
+the original [Play2Perfect](https://arxiv.org/abs/2606.26428) release (MIT license).
