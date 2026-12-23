@@ -211,6 +211,12 @@ hole were modelled with very few, large triangles, so the peg could pass through
 With the peg and hole rebuilt as dense meshes of about 2&nbsp;mm triangles, and a 0.1&nbsp;mm contact
 threshold, the released policy reaches 84%.</p>
 
+<figure class="wide">
+  <video src="media/blog/superdex_dense_seed1031.mp4" poster="media/blog/superdex_dense_poster.jpg" autoplay muted loop playsinline></video>
+  <figcaption>The three policies from the same start state in SuperDex with the dense meshes, without
+  added delay (rendered in SuperDex Studio).</figcaption>
+</figure>
+
 <p>With both simulators set up, the robustness to delay carried over. In every simulator, both memory
 variants hold up much better than the released policy under observation and action delay (see the
 chart above). LSTM-32 is also the best policy under the plain training conditions in MuJoCo and
