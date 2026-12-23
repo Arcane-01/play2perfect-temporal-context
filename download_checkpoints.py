@@ -33,7 +33,7 @@ DEFAULT_REPO_ID = "Kushal20/play2perfect-checkpoints"
 # Memory variants of the tight-insertion policy (this fork) and the Isaac start states that the
 # SuperDex eval replays, attached to a GitHub release of this fork. Each policy file
 # <name>.pth is saved as pretrained_memory/<name>/model.pth.
-MEMORY_RELEASE_URL = "https://github.com/Arcane-01/play2perfect/releases/download/v1.0"
+MEMORY_RELEASE_URL = "https://github.com/Arcane-01/play2perfect-temporal-context/releases/download/v1.0"
 MEMORY_DIR = "pretrained_memory"
 MEMORY_POLICIES = ["lstm32_tight_insertion", "hist12_tight_insertion"]
 ISAAC_STARTS = "isaac_ref_tight_insertion_n1024_s0.npz"

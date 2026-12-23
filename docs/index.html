@@ -6,8 +6,8 @@
         content="A longer LSTM window or an explicit observation history makes a Play2Perfect dexterous insertion policy much more robust to sensing and actuation delays, in Isaac Lab and zero-shot in MuJoCo and SuperDex.">
   <meta name="keywords" content="Play2Perfect, dexterous manipulation, reinforcement learning, memory, LSTM, latency, sim-to-sim, MuJoCo, SuperDex">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Giving a Dexterous Insertion Policy a Longer Memory</title>
-  <meta property="og:title" content="Giving a Dexterous Insertion Policy a Longer Memory">
+  <title>Temporal Context for Delay-Robust Dexterous Insertion</title>
+  <meta property="og:title" content="Temporal Context for Delay-Robust Dexterous Insertion">
   <meta property="og:description" content="Memory makes a Play2Perfect dexterous insertion policy much more robust to latency, in Isaac Lab and zero-shot in MuJoCo and SuperDex.">
   <meta property="og:image" content="media/blog/isaac_obsdelay10_poster.jpg">
 
@@ -45,9 +45,9 @@
     <div class="container is-max-desktop">
       <div class="columns is-centered">
         <div class="column has-text-centered">
-          <h1 class="title is-1 publication-title">Giving a Dexterous Insertion Policy a Longer Memory</h1>
+          <h1 class="title is-1 publication-title">Temporal Context for Delay-Robust Dexterous Insertion</h1>
           <div class="is-size-5 publication-authors">
-            <span class="author-block"><a href="https://github.com/Arcane-01">Prajyot Jadhav</a></span>
+            <span class="author-block"><a href="https://prajyot-jadhav.github.io/">Prajyot Jadhav</a></span>
           </div>
           <div class="is-size-5 publication-authors">
             <span class="author-block">Carnegie Mellon University</span>
@@ -58,12 +58,12 @@
           <div class="column has-text-centered">
             <div class="publication-links">
               <span class="link-block">
-                <a href="https://github.com/Arcane-01/play2perfect" class="external-link button is-normal is-rounded is-dark">
+                <a href="https://github.com/Arcane-01/play2perfect-temporal-context" class="external-link button is-normal is-rounded is-dark">
                   <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
                 </a>
               </span>
               <span class="link-block">
-                <a href="https://github.com/Arcane-01/play2perfect/releases/tag/v1.0" class="external-link button is-normal is-rounded is-dark">
+                <a href="https://github.com/Arcane-01/play2perfect-temporal-context/releases/tag/v1.0" class="external-link button is-normal is-rounded is-dark">
                   <span class="icon"><i class="fas fa-download"></i></span><span>Checkpoints</span>
                 </a>
               </span>
@@ -103,7 +103,7 @@
             diverse objects to arbitrary 6D goal poses, and then fine-tuning it on each assembly task.
           </p>
           <p>
-            The policy also assumes that its observations are close to the current state of the world.
+            The policy assumes that its observations are close to the current state of the world.
             On a real robot, sensor readings and motor commands can arrive with some delay, and object
             poses estimated from vision can also be delayed and noisy. Play2Perfect randomizes these
             delays during training, but the ranges are small, and real latency can be larger. In this
@@ -143,7 +143,7 @@
             pretraining and assembly fine-tuning use Split and Aggregate Policy Gradients <a class="cite" href="#ref2">[2]</a>.
           </p>
           <p>
-            Memory also matters more as dexterous tasks get harder, because the current observation alone
+            Memory matters more as dexterous tasks get harder, because the current observation alone
             is often not enough to tell what state the system is in or what the robot should do next. For
             example, when a hand reorients an object, the fingers regularly hide it from the cameras, and
             the policy has to rely on where the object was a moment ago and how it has been moving <a class="cite" href="#ref3">[3]</a>.
@@ -215,8 +215,8 @@
             For sim2sim evaluation, our goal is to emulate the Play2Perfect evaluation as closely as
             possible in MuJoCo and SuperDex. We run Play2Perfect's evaluation in Isaac Lab and save the
             full starting state (joint positions, velocities, the tool, fixture and goal poses) for all
-            runs. SuperDex uses these initial states to build the scene, MuJoCo samples initial states
-            from the same ranges, and both apply joint targets from the policy at the same 60&nbsp;Hz rate.
+            runs. SuperDex and MuJoCo both use these initial states to build the scene, and both apply joint
+            targets from the policy at the same 60&nbsp;Hz rate.
           </p>
         </div>
         <video class="result-video" autoplay muted loop playsinline poster="media/blog/superdex_poster.jpg">
@@ -303,9 +303,14 @@
           <p>
             For downstream fine-tuning, memory made a clear difference: a longer LSTM window or explicit
             history made the policy much more robust to observation and action delays, and this
-            robustness held in MuJoCo and SuperDex as well. Memory policies would likely benefit from
-            wider delay randomization during training, and should be tested on hardware with measured
-            latency.
+            robustness held in MuJoCo and SuperDex as well.
+          </p>
+          <p>
+            The short training delays give the policy little reason to look far back, so training with
+            wider delay randomization should make better use of the extra memory. Adding explicit history
+            during play pretraining, rather than only at fine-tuning, would let History-12 start from
+            inputs it already knows how to use. Finally, the memory policies should be tested on the other
+            assembly tasks and on hardware with measured sensing and actuation latency.
           </p>
         </div>
       </div>
@@ -331,7 +336,7 @@
 <footer class="footer">
   <div class="container">
     <div class="content has-text-centered">
-      <a class="icon-link" href="https://github.com/Arcane-01/play2perfect">
+      <a class="icon-link" href="https://github.com/Arcane-01/play2perfect-temporal-context">
         <i class="fab fa-github"></i>
       </a>
     </div>

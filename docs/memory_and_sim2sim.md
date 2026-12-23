@@ -53,7 +53,7 @@ delayed by 0–2 control steps and the object pose by 0–9 steps (policy at 60 
 |  | MuJoCo | 88.3 | **94.5** | 87.6 |
 |  | SuperDex | 69.7 | **88.0** | 83.4 |
 
-Isaac: 1024 episodes; MuJoCo: 200 sampled initial states; SuperDex: Isaac's first 256 recorded
+Isaac: 1024 episodes; MuJoCo: 200 of Isaac's recorded start states; SuperDex: Isaac's first 256 recorded
 start states, dense meshes. Episodes that end within 100 steps without success (bad
 initializations) are excluded, as in Play2Perfect's evaluation.
 
@@ -72,7 +72,7 @@ python download_checkpoints.py --what memory     # LSTM-32, History-12, Isaac st
 ```
 
 The memory checkpoints are attached to this repo's
-[v1.0 release](https://github.com/Arcane-01/play2perfect/releases/tag/v1.0) (with SHA-256 sums)
+[v1.0 release](https://github.com/Arcane-01/play2perfect-temporal-context/releases/tag/v1.0) (with SHA-256 sums)
 and are saved to `pretrained_memory/<name>/model.pth`. In Isaac Lab, LSTM-32 runs like the released
 policy. History-12 needs its observation history turned on: `--override env.obs.history_len 12`
 for `evaluation/eval_isaacsim.py`, or `--override env.obs.history_len=12` for
@@ -114,8 +114,7 @@ Each run needs one GPU (24576 environments; the SAPG play checkpoint requires th
 `CHAIN=n` queues `n` back-to-back jobs that each resume the previous one's checkpoint; pick `n`
 from your cluster's job time limit (one run takes several days on an H100). Variant
 names are `baseline | bptt<N> | hist<K>[_full][_bptt<N>]`; see
-[`common.sh`](../scripts/history_experiment/common.sh). Design notes are in
-[`NOTES_history_experiment.md`](../NOTES_history_experiment.md).
+[`common.sh`](../scripts/history_experiment/common.sh).
 
 To make a smaller release copy of a checkpoint (drops per-environment buffers, keeps the weights
 and optimizer):
@@ -166,7 +165,7 @@ SuperDex gap.
 ### Simulator notes
 
 - **MuJoCo**: policy at 60 Hz; each 120 Hz physics step is split into 8 substeps. Initial
-  states are sampled from the same ranges as in Isaac.
+  states are taken from Isaac's recorded start states, as in SuperDex.
 - **SuperDex**: policy at 60 Hz, 2 physics substeps (120 Hz). With the coarse collision meshes
   from Play2Perfect's URDFs, the peg passes through the hole walls (SuperDex samples contact at
   points on each triangle), so tight insertion succeeds only about 17% of the time. Rebuilding the

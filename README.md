@@ -1,6 +1,6 @@
-# Play2Perfect with Memory: Delay-Robust Dexterous Insertion and Sim-to-Sim Transfer
+# Temporal Context for Delay-Robust Dexterous Insertion and Sim-to-Sim Transfer
 
-**[Blog post](https://arcane-01.github.io/play2perfect/)** · [Checkpoints](https://github.com/Arcane-01/play2perfect/releases/tag/v1.0) · [Full results](docs/memory_and_sim2sim.md)
+**[Blog post](https://arcane-01.github.io/play2perfect-temporal-context/)** · [Checkpoints](https://github.com/Arcane-01/play2perfect-temporal-context/releases/tag/v1.0) · [Full results](docs/memory_and_sim2sim.md)
 
 This is a fork of [Play2Perfect](https://arxiv.org/abs/2606.26428) (Lum, Kedia et al., 2026),
 which pretrains a dexterous arm-hand policy with RL on task-agnostic "play" and then fine-tunes
@@ -68,7 +68,7 @@ COND=obsdelay10 EPISODES=256 sbatch superdex_eval/isaac_starts.sbatch
 | [`superdex_eval/`](superdex_eval/) | SuperDex scene, evaluation from Isaac's recorded start states, ablations, Rerun visualization |
 | [`scripts/paths.sh`](scripts/paths.sh) | Paths shared by the eval scripts (results dir, Python environments, checkpoints) |
 | [`docs/memory_and_sim2sim.md`](docs/memory_and_sim2sim.md) | Results, method details and full instructions |
-| [`download_checkpoints.py`](download_checkpoints.py) | New `--what memory` option (checkpoints are attached to the [v1.0 release](https://github.com/Arcane-01/play2perfect/releases/tag/v1.0)) |
+| [`download_checkpoints.py`](download_checkpoints.py) | New `--what memory` option (checkpoints are attached to the [v1.0 release](https://github.com/Arcane-01/play2perfect-temporal-context/releases/tag/v1.0)) |
 
 If you use this code, please cite the original Play2Perfect paper ([citation](#citation)).
 

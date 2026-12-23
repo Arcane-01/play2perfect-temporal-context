@@ -119,7 +119,7 @@ Report exactly what Studio shows: the error text, or an empty scene. Then pick o
 - **B. Run the policy live on the laptop in SuperDex's viewer.**
   1. Get the code:
      ```bash
-     git clone https://github.com/Arcane-01/play2perfect.git
+     git clone https://github.com/Arcane-01/play2perfect-temporal-context.git
      ```
      The robot URDF is in the repo under `assets/urdf/kuka_sharpa_description/`.
   2. Install `torch` (the CPU build is fine) into the venv.
