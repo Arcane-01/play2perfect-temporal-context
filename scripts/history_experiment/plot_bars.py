@@ -61,16 +61,17 @@ def load(prefix: str, cond: str):
 H_SUBLABELS = {"History": "last 12 steps"}
 
 
-def plot_h(bars, title: str, out: Path) -> None:
-    """Horizontal bars, first policy on top; '% successes/total' after each bar."""
+def plot_h(bars, title: str, out: Path, counts: bool = True) -> None:
+    """Horizontal bars, first policy on top; '% successes/total' after each bar (counts=False: % only)."""
     fig, ax = plt.subplots(figsize=(2.8, 1.6), dpi=300)
     ys = list(range(len(bars)))[::-1]
     for y, (label, col, p, k, n) in zip(ys, bars):
         ax.barh(y, p * 100, height=0.7, color=col, zorder=2)
         t = ax.annotate(f"{p*100:.1f}%", (p * 100, y), xytext=(2, 0), textcoords="offset points",
                         ha="left", va="center", fontsize=7, color="#222")
-        ax.annotate(f" {k}/{n}", (1, 0.5), xycoords=t, ha="left", va="center",
-                    fontsize=5, color="#555")
+        if counts:
+            ax.annotate(f" {k}/{n}", (1, 0.5), xycoords=t, ha="left", va="center",
+                        fontsize=5, color="#555")
     # Tick labels drawn by hand so a policy can carry a smaller second line.
     ax.set_yticks(ys, [""] * len(ys))
     from matplotlib.transforms import blended_transform_factory
