@@ -7,7 +7,7 @@
 <meta name="description" content="Making a Play2Perfect dexterous insertion policy robust to sensing and actuation delays with a longer LSTM window or explicit observation history, tested zero-shot in Isaac Lab, MuJoCo and SuperDex.">
 <meta property="og:title" content="Giving a Dexterous Insertion Policy a Longer Memory">
 <meta property="og:description" content="A longer LSTM window or an explicit observation history makes a dexterous peg-insertion policy much more robust to latency, in Isaac Lab and zero-shot in MuJoCo and SuperDex.">
-<meta property="og:image" content="media/three_sims.jpg">
+<meta property="og:image" content="media/blog/isaac_obsdelay10_poster.jpg">
 <style>
   :root {
     color-scheme: light;
@@ -97,9 +97,10 @@
 </div>
 
 <figure class="wide">
-  <video src="media/blog/mujoco_obsdelay10_seed1014.mp4" poster="media/blog/mujoco_obsdelay10_poster.jpg" autoplay muted loop playsinline></video>
-  <figcaption>The same start state in MuJoCo, with observations delayed by up to 150&nbsp;ms. The released
-  policy drops the peg; both memory variants insert it. None of the three policies was trained in MuJoCo.</figcaption>
+  <video src="media/blog/isaac_obsdelay10_env007.mp4" poster="media/blog/isaac_obsdelay10_poster.jpg" autoplay muted loop playsinline></video>
+  <figcaption>Tight insertion in Isaac Lab with observations delayed by up to 150&nbsp;ms, from the same
+  start state (rendered in Blender). The released policy over-corrects and drops the peg; the two
+  memory variants insert it.</figcaption>
 </figure>
 
 <div class="tldr">
@@ -172,8 +173,6 @@ succeeds 77% of the time. Action delay shows the same pattern, though less extre
 noise on the object pose alone barely matter; once the peg is in the hand, the policy can rely on
 its joint states and palm pose.</p>
 
-<div class="placeholder">[Isaac Lab side-by-side renders under observation delay go here]</div>
-
 <p>Explicit history helps too, but it mostly does not beat the longer LSTM window. History-12 has to
 learn to use its history inputs from scratch during fine-tuning, whereas LSTM-32 builds on a recurrent
 state that was already trained during play. And because the training delays are short, the current
@@ -218,9 +217,10 @@ chart above). LSTM-32 is also the best policy under the plain training condition
 SuperDex, which suggests that the longer memory helps it cope with unfamiliar dynamics as well as
 with latency.</p>
 
-<figure>
-  <video src="media/blog/mujoco_nominal_seed1001.mp4" autoplay muted loop playsinline></video>
-  <figcaption>Without added delay, all three policies complete the insertion in MuJoCo.</figcaption>
+<figure class="wide">
+  <video src="media/blog/mujoco_obsdelay10_seed1014.mp4" poster="media/blog/mujoco_obsdelay10_poster.jpg" autoplay muted loop playsinline></video>
+  <figcaption>The same effect zero-shot in MuJoCo, again with observations delayed by up to 150&nbsp;ms:
+  the released policy drops the peg, both memory variants insert it.</figcaption>
 </figure>
 
 <h2>Limitations and next steps</h2>

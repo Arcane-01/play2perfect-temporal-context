@@ -33,6 +33,7 @@ pretrained_assembly/
 # Large media — ignore stray videos but keep the docs teaser
 *.mp4
 !docs/media/*.mp4
+!docs/media/blog/*.mp4
 
 # OS / editor
 .DS_Store
