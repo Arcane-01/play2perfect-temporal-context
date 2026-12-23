@@ -75,13 +75,12 @@ Finetune example (README): `python isaacsimenvs/train.py --task Isaacsimenvs-Pre
 --agent rl_games_cfg_entry_point --checkpoint pretrained_policy/model.pth
 env.precise_assembly.problem=tight_insertion --headless` (SAPG: `--agent rl_games_sapg_cfg_entry_point`).
 
-## Setup status (2026-11-18, orchard cluster)
+## Setup status (2026-11-18)
 
 Done and smoke-tested on one H100 via Slurm (40 epochs each, `tight_insertion`):
 
-- **Env**: venv at `/project/community/pdjadhav/play2perfect/.venv_isaacsim` (symlinked as
-  `.venv_isaacsim`; `/home` is nearly full). `uv` in `~/.local/bin`. Login node has no GPU, so
-  every Isaac Sim run goes through Slurm (`advanced` partition, account `fdumbgen`, max 4 GPUs).
+- **Env**: Isaac Lab venv at `.venv_isaacsim` (can be a symlink to larger storage). Every Isaac Sim
+  run goes through Slurm on a GPU node.
 - **Frame stacking**: `env.obs.history_len=k` (default 0) appends k past copies of
   `obs.history_fields` (default keypoints_rel_goal, keypoints_rel_palm, prev_action_targets;
   53 dims) after the obs_list block, taken from the final noisy/delayed policy obs
@@ -99,7 +98,7 @@ Done and smoke-tested on one H100 via Slurm (40 epochs each, `tight_insertion`):
 - **Scripts** (`scripts/history_experiment/`): `prepare.sh` (download + pad), `train.sbatch`
   (one run; first job loads in weights mode, later jobs resume `last/model.pth`),
   `submit_all.sh` (grid; `CHAIN=n` for multi-day runs), `eval.sbatch` (eval_offline with DR off
-  and on). Outputs go to `/project/community/pdjadhav/play2perfect/history_experiment/`.
+  and on). Outputs go to `$EXP_ROOT` (default `work/history_experiment/`).
 - `eval_offline.py` gained `--override`, `--keep-dr`, `--results-json`. Note that the released
   eval turns DR (delays) **off**, which removes most of what history is meant to filter. Report both.
 

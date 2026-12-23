@@ -2,7 +2,7 @@
 the original coarse meshes, the lighter hatched extension is the additional success with 2 mm meshes.
 Same style as plot_bars.py.
 
-    python superdex_eval/plot_compare.py  ->  ~/16831/p2p_results/plots/superdex_compare/
+    python superdex_eval/plot_compare.py  ->  $RESULTS/plots/superdex_compare/
 """
 
 from __future__ import annotations
@@ -19,8 +19,8 @@ from matplotlib.transforms import blended_transform_factory  # noqa: E402
 from superdex_eval import plot_bars as pb  # noqa: E402
 from superdex_eval import plot_dense as pd  # noqa: E402
 
-OLD = Path.home() / "16831/p2p_results/superdex"
-OUT = Path.home() / "16831/p2p_results/plots/superdex_compare"
+OLD = pb.RESULTS / "superdex"
+OUT = pb.RESULTS / "plots/superdex_compare"
 SUB = {"History": "last 12 steps"}
 
 

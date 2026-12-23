@@ -10,14 +10,15 @@ Scene follows superdex_eval/ISAAC_TASK_SPEC.md sections 2-3 (eval settings):
 The URDF loader ignores primitive <box> colliders, so the table, hole and peg are built here as
 triangle meshes. This only shows the scene (robot holding its default pose); no policy is run.
 
-    /project/community/pdjadhav/superdex_venv/bin/python superdex_eval/visualize_scene.py \
-        --out ~/16831/superdex_vis --seconds 2 --gif
+    $SUPERDEX_PY superdex_eval/visualize_scene.py \
+        --out work/superdex_vis --seconds 2 --gif
 View with:  pip install rerun-sdk==0.33.0 && rerun <file>.rrd
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import time
 from pathlib import Path
 
@@ -195,7 +196,7 @@ class GifRenderer:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=Path.home() / "16831/superdex_vis")
+    ap.add_argument("--out", type=Path, default=Path(os.environ.get("WORK", "work")) / "superdex_vis")
     ap.add_argument("--seconds", type=float, default=2.0)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--gif", action="store_true", help="also write a matplotlib GIF next to the .rrd")

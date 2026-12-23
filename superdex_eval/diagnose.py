@@ -10,9 +10,9 @@
 
 MuJoCo references come from mujoco_eval/dump_rollout.py (run in the MuJoCo venv).
 
-    python superdex_eval/diagnose.py track  --ref ~/16831/p2p_results/diag/mujoco --out ~/16831/p2p_results/diag
-    python superdex_eval/diagnose.py replay --ref ~/16831/p2p_results/diag/mujoco --out ~/16831/p2p_results/diag
-    python superdex_eval/diagnose.py fail --ckpt <ckpt> --seeds 1002 1003 --out ~/16831/p2p_results/diag
+    python superdex_eval/diagnose.py track  --ref work/diag/mujoco --out work/diag
+    python superdex_eval/diagnose.py replay --ref work/diag/mujoco --out work/diag
+    python superdex_eval/diagnose.py fail --ckpt <ckpt> --seeds 1002 1003 --out work/diag
 """
 
 from __future__ import annotations

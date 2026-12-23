@@ -1,7 +1,7 @@
 """Record one SuperDex episode of a policy as a GIF (same episode as run_eval.py for the same seed/cond).
 
     python superdex_eval/record_episode.py --ckpt pretrained_assembly/tight_insertion/model.pth \
-        --seed 1000 --cond nominal --out ~/16831/superdex_vis/released_seed1000.gif
+        --seed 1000 --cond nominal --out work/superdex_vis/released_seed1000.gif
 """
 
 from __future__ import annotations

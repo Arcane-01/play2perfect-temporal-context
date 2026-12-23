@@ -3,6 +3,7 @@
     python scripts/history_experiment/perturb_table.py [eval_dir/perturb]
 """
 
+import os
 import json
 import math
 import sys
@@ -13,7 +14,7 @@ NOISE = ["train", "objdelay15", "objdelay20", "objnoise2x", "objnoise3x", "obsde
 TASK = ["nominal", "yaw30", "yaw60", "table4", "table8", "arm0.2", "arm0.3", "taskall"]
 ORDER = NOISE + TASK + [c + "_droff" for c in TASK]
 d = Path(sys.argv[1] if len(sys.argv) > 1 else
-         "/project/community/pdjadhav/play2perfect/history_experiment/eval/perturb")
+         str(Path(os.environ.get("EXP_ROOT", Path(__file__).resolve().parents[2] / "work/history_experiment")) / "eval/perturb"))
 
 res = {}
 for f in d.glob("*.json"):

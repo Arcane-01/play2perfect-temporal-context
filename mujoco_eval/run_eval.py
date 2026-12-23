@@ -5,7 +5,7 @@ success = both subgoals (pre-insert, final) with 10 consecutive near-goal steps;
 100 steps without success are excluded ("unstable init").
 
     python mujoco_eval/run_eval.py --ckpt pretrained_assembly/tight_insertion/model.pth \
-        --cond nominal --episodes 200 --workers 32 --out ~/16831/p2p_results/mujoco/released_nominal.json
+        --cond nominal --episodes 200 --workers 32 --out work/results/mujoco/released_nominal.json
 """
 
 from __future__ import annotations

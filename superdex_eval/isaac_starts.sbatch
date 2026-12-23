@@ -2,29 +2,20 @@
 # SuperDex (superdex_eval) with two changes on top of the coarse-mesh zero-shot setup: dense peg/hole
 # meshes and "clear" contact (PhysicsCfg defaults on branch superdex-dense-mesh-clear-contact), on
 # Isaac's 1024 recorded start states. No overlap filter; scoring = eval_offline (<100-step episodes dropped).
-#   (Isaac starts: copy of sim2sim isaac_ref_tight_insertion_n1024_s0.npz in p2p_results/superdex_isaac_starts)
+#   Isaac starts: $ISAAC_STARTS (scripts/paths.sh), downloaded with `download_checkpoints.py --what memory`.
 #   for c in nominal train obsdelay6 obsdelay10 actdelay6 objdelay15 objdelay20 objnoise2x objnoise3x; do
 #     COND=$c sbatch --job-name=sdx-isaac-$c superdex_eval/isaac_starts.sbatch; done
-#SBATCH --partition=preempt
-#SBATCH --account=fdumbgen
 #SBATCH --cpus-per-task=64
 #SBATCH --mem=128G
 #SBATCH --time=08:00:00
 #SBATCH --requeue
-#SBATCH --exclude=orchard-community-3
-#SBATCH --output=/home/pdjadhav/16831/p2p_results/superdex_dense_clear_isaac_starts/logs/%x-%j.out
+#SBATCH --output=slurm-%x-%j.out
 set -euo pipefail
-REPO=/home/pdjadhav/16831/superdex_dense_clear       # worktree of superdex-dense-mesh-clear-contact
-MAIN=/home/pdjadhav/16831/play2perfect               # pretrained checkpoints are not in git
-PY=/project/community/pdjadhav/superdex_venv/bin/python
-BK=/home/pdjadhav/16831/p2p_backup
-D=/home/pdjadhav/16831/p2p_results/superdex_dense_clear_isaac_starts
-REF=/home/pdjadhav/16831/p2p_results/superdex_isaac_starts/isaac_ref_tight_insertion_n1024_s0.npz
-declare -A CKPT=(
-  [released]=$MAIN/pretrained_assembly/tight_insertion/model.pth
-  [bptt32]=$BK/0_bptt32_tight_insertion_s42_long/final_model.pth
-  [hist12]=$BK/0_hist12_tight_insertion_s42_long/final_model.pth
-)
+REPO=${REPO:-${SLURM_SUBMIT_DIR:-$PWD}}
+source "$REPO/scripts/paths.sh"   # paths, python, checkpoints (CKPT)
+PY=$SUPERDEX_PY
+D=${OUT:-$RESULTS/superdex_dense_clear_isaac_starts}
+REF=$ISAAC_STARTS
 # RUNS="cond:policy cond:policy ..." runs those in order in this one job; otherwise COND x POLICIES.
 if [ -z "${RUNS:-}" ]; then
   COND=${COND:?set COND or RUNS}
@@ -32,7 +23,6 @@ if [ -z "${RUNS:-}" ]; then
 fi
 EPISODES=${EPISODES:-1024}   # first EPISODES Isaac starts (ids 0..EPISODES-1); raising it later resumes the same file
 WORKERS=$(( SLURM_CPUS_PER_TASK / 2 ))
-export TMPDIR=/home/pdjadhav/16831/cache/tmp; mkdir -p "$TMPDIR"
 cd "$REPO"
 echo "host=$(hostname) runs=$RUNS workers=$WORKERS"
 for run in $RUNS; do

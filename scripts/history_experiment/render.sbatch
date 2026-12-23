@@ -13,12 +13,12 @@
 #SBATCH --mem=64G
 #SBATCH --time=06:00:00
 set -euo pipefail
-source "${REPO:-/home/pdjadhav/16831/play2perfect}/scripts/history_experiment/common.sh"
+source "${REPO:-${SLURM_SUBMIT_DIR:-$PWD}}/scripts/history_experiment/common.sh"
 cd "$REPO"
 
 TAG=${TAG:-obsdelay10}
 DIR=$EXP_ROOT/renders/$TAG
-BLENDER=${BLENDER:-/project/community/pdjadhav/tools/blender-4.2.3-linux-x64/blender}
+BLENDER=${BLENDER:-blender}
 A_NAME=${A_NAME:-released}; B_NAME=${B_NAME:-hist12}
 A_TITLE=${A_TITLE:-"Released policy"}; B_TITLE=${B_TITLE:-"History (k=12)"}
 # More than two policies: NAMES="released bptt32 hist12" TITLES="Released|BPTT-32|History (k=12)"

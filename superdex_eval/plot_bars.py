@@ -1,17 +1,19 @@
 """Horizontal bar charts (same style as scripts/history_experiment/plot_bars.py) for the zero-shot MuJoCo and
 SuperDex evals: one figure per condition, plus the physics checks, plus a contact sheet per simulator.
 
-    python superdex_eval/plot_bars.py [--results ~/16831/p2p_results] [--out ~/16831/p2p_results/plots]
+    python superdex_eval/plot_bars.py [--results work/results] [--out work/results/plots]
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+RESULTS = Path(os.environ.get("RESULTS", REPO / "work/results"))
 sys.path.insert(0, str(REPO / "scripts" / "history_experiment"))
 
 import matplotlib  # noqa: E402
@@ -78,8 +80,8 @@ def contact_sheet(pngs, out: Path, cols: int = 2):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--results", type=Path, default=Path.home() / "16831/p2p_results")
-    ap.add_argument("--out", type=Path, default=Path.home() / "16831/p2p_results/plots")
+    ap.add_argument("--results", type=Path, default=RESULTS)
+    ap.add_argument("--out", type=Path, default=RESULTS / "plots")
     ap.add_argument("--sims", nargs="+", default=list(SIM_NAME), choices=list(SIM_NAME))
     ap.add_argument("--no-counts", action="store_true", help="show only the %%, not successes/total")
     args = ap.parse_args()

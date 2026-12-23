@@ -43,3 +43,7 @@ pretrained_assembly/
 # Cluster (Slurm) launch scripts are site-specific; kept local only.
 scripts/cluster/
 renders/
+
+# Local work dirs (results, logs, caches) and memory-variant checkpoints
+work/
+pretrained_memory/

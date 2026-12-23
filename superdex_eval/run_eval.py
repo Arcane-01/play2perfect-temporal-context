@@ -5,7 +5,7 @@ reached with 10 consecutive near-goal steps; episodes ending before 100 steps ("
 are excluded. Episodes run in parallel worker processes (SuperDex physics is CPU-only).
 
     python superdex_eval/run_eval.py --ckpt pretrained_assembly/tight_insertion/model.pth \
-        --episodes 64 --workers 32 --cond train --out ~/16831/p2p_results/superdex/released_train.json
+        --episodes 64 --workers 32 --cond train --out work/results/superdex/released_train.json
 Conditions: nominal (no delays, = Isaac eval protocol), train (training delays: obs/action 0-2 steps),
 obsdelay6, obsdelay10, actdelay6 (same knobs as scripts/history_experiment/perturb_eval.sbatch).
 """

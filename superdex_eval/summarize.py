@@ -1,15 +1,17 @@
 """Print the SuperDex zero-shot table next to the Isaac perturbation results.
 
-    python superdex_eval/summarize.py ~/16831/p2p_results/superdex
+    python superdex_eval/summarize.py [results/superdex]
 """
 
+import os
 import json
 import math
 import sys
 from pathlib import Path
 
-d = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/pdjadhav/16831/p2p_results/superdex")
-isaac = Path("/home/pdjadhav/16831/p2p_results/perturb")
+R = Path(os.environ.get("RESULTS", Path(__file__).resolve().parents[1] / "work/results"))
+d = Path(sys.argv[1]) if len(sys.argv) > 1 else R / "superdex"
+isaac = R / "perturb"   # Isaac perturbation results (scripts/history_experiment/perturb_eval.sbatch)
 POL = {"released": "0_baseline_tight_insertion_sreleased", "bptt32": "0_bptt32_tight_insertion_s42_long",
        "hist12": "0_hist12_tight_insertion_s42_long"}
 CONDS = ["nominal", "train", "obsdelay6", "obsdelay10", "actdelay6"]

@@ -52,7 +52,7 @@ The user connects to the cluster through gcloud IAP. Run this on the laptop:
 
 ```bash
 gcloud compute scp --recurse \
-  "pdjadhav@orchard-login-001:/home/pdjadhav/16831/superdex_vis/rrd" ~/superdex_rrd \
+  "<user>@<cluster>:<repo>/work/superdex_vis/rrd" ~/superdex_rrd \
   --tunnel-through-iap
 ls -la ~/superdex_rrd/*.rrd
 ```
@@ -119,14 +119,14 @@ Report exactly what Studio shows: the error text, or an empty scene. Then pick o
 - **B. Run the policy live on the laptop in SuperDex's viewer.**
   1. Get the code:
      ```bash
-     git clone -b superdex-zero-shot git@github.com:Shritasingh/play2perfect.git
+     git clone https://github.com/Arcane-01/play2perfect.git
      ```
      The robot URDF is in the repo under `assets/urdf/kuka_sharpa_description/`.
   2. Install `torch` (the CPU build is fine) into the venv.
   3. Copy the checkpoints (git-ignored, about 950 MB in total) from the cluster:
-     - Released: `/home/pdjadhav/16831/play2perfect/pretrained_assembly/tight_insertion/model.pth`
-     - LSTM-32: `/home/pdjadhav/16831/p2p_backup/0_bptt32_tight_insertion_s42_long/final_model.pth`
-     - History-12: `/home/pdjadhav/16831/p2p_backup/0_hist12_tight_insertion_s42_long/final_model.pth`
+     - Released: `pretrained_assembly/tight_insertion/model.pth`
+     - LSTM-32: `pretrained_memory/lstm32_tight_insertion/model.pth`
+     - History-12: `pretrained_memory/hist12_tight_insertion/model.pth`
   4. Record locally:
      ```bash
      python superdex_eval/record_episode.py --ckpt <ckpt> --seed 1031 --cond nominal --threads 2 --out x.gif --rrd ~/superdex_rrd_local

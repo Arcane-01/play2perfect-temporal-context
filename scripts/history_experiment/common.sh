@@ -1,24 +1,26 @@
 # Shared settings for the history-in-finetuning experiment. Sourced by the other scripts.
 # Override any of these from the environment, e.g. `PARTITION=preempt bash submit_all.sh`.
 
-REPO=${REPO:-/home/pdjadhav/16831/play2perfect}
+REPO=${REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}
 PY=${PY:-$REPO/.venv_isaacsim/bin/python}
-# Big outputs (runs, padded checkpoints) live on /project, not the 86%-full /home.
-EXP_ROOT=${EXP_ROOT:-/project/community/pdjadhav/play2perfect/history_experiment}
+# Runs, padded checkpoints, logs and eval results (several GB per run).
+EXP_ROOT=${EXP_ROOT:-$REPO/work/history_experiment}
 CKPT_DIR=$EXP_ROOT/checkpoints
 RUN_DIR=$EXP_ROOT/runs
 LOG_DIR=$EXP_ROOT/slurm_logs
 EVAL_DIR=${EVAL_DIR:-$EXP_ROOT/eval}
-# /project/community is purged regularly: train.sbatch copies each run's latest checkpoint
-# here (small, persistent) and resumes from it if the run dir on /project has been wiped.
-BACKUP_DIR=${BACKUP_DIR:-/home/pdjadhav/16831/p2p_backup}
+# Optional: if EXP_ROOT is on scratch storage that gets purged, set BACKUP_DIR to a persistent
+# directory. train.sbatch then keeps a copy of each run's latest checkpoint there and resumes from
+# it if the run dir has been wiped. Empty = no backup.
+BACKUP_DIR=${BACKUP_DIR:-}
 
-PARTITION=${PARTITION:-advanced}
-ACCOUNT=${ACCOUNT:-fdumbgen}
+# Slurm partition / account for submit_all.sh (empty = cluster default).
+PARTITION=${PARTITION:-}
+ACCOUNT=${ACCOUNT:-}
 
 export OMNI_KIT_ACCEPT_EULA=YES
 # Persistent shader cache so only the first job pays the 2-5 min RTX shader build.
-export OMNI_KIT_CACHE_PATH=${OMNI_KIT_CACHE_PATH:-/project/community/pdjadhav/play2perfect/ov_cache}
+export OMNI_KIT_CACHE_PATH=${OMNI_KIT_CACHE_PATH:-$EXP_ROOT/ov_cache}
 
 # Variant names:  baseline | bptt<N> | hist<K>[_full][_bptt<N>]
 #   hist<K>   : frame-stack the last K steps of the 3 default fields (53 dims/step)

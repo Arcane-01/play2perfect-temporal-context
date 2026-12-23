@@ -10,6 +10,12 @@ a KUKA iiwa 14 with a Sharpa hand and a Flexiv Rizon 4s with a Wuji Hand 2.
 
 <p align="center"><img src="docs/media/teaser.gif" alt="Kuka+Sharpa screwing and Flexiv+Wuji beam assembly" width="100%"></p>
 
+> **About this fork.** This fork adds two memory variants of the tight-insertion policy (a
+> 32-step LSTM window and an explicit 12-step observation history), which are much more robust
+> to sensing and actuation delays. It also adds zero-shot evaluation of the Isaac Lab policies
+> in **MuJoCo** and **SuperDex**. Checkpoints: `python download_checkpoints.py --what memory`.
+> Results and instructions are in [docs/memory_and_sim2sim.md](docs/memory_and_sim2sim.md).
+
 ## Overview
 
 Play2Perfect learns precise, contact-rich assembly in two stages:

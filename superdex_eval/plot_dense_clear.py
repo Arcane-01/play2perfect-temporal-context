@@ -2,7 +2,7 @@
 plot_bars.py. Isaac start ids 0-255 (first 256 of isaac_ref_tight_insertion_n1024_s0); episodes shorter
 than 100 steps without success, and max_steps ones, are dropped.
 
-    python superdex_eval/plot_dense_clear.py  ->  ~/16831/p2p_results/plots/superdex_dense_clear/
+    python superdex_eval/plot_dense_clear.py  ->  $RESULTS/plots/superdex_dense_clear/
 """
 
 from __future__ import annotations
@@ -12,10 +12,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from superdex_eval.plot_bars import CONDS, POLICIES, contact_sheet, plot_h  # noqa: E402
+from superdex_eval.plot_bars import CONDS, POLICIES, RESULTS, contact_sheet, plot_h  # noqa: E402
 
-RES = Path.home() / "16831/p2p_results/superdex_dense_clear_isaac_starts"
-OUT = Path.home() / "16831/p2p_results/plots/superdex_dense_clear"
+RES = RESULTS / "superdex_dense_clear_isaac_starts"
+OUT = RESULTS / "plots/superdex_dense_clear"
 N_STARTS = 256
 
 

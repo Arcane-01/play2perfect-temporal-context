@@ -3,24 +3,16 @@
 #   sbatch superdex_eval/eval.sbatch                       # all policies x all conditions
 #   POLICIES="released" CONDS="nominal" EPISODES=50 sbatch superdex_eval/eval.sbatch
 #SBATCH --job-name=superdex-eval
-#SBATCH --partition=preempt
-#SBATCH --account=fdumbgen
 #SBATCH --cpus-per-task=64
 #SBATCH --mem=128G
 #SBATCH --time=08:00:00
 #SBATCH --requeue
-#SBATCH --exclude=orchard-community-3
-#SBATCH --output=/home/pdjadhav/16831/p2p_results/superdex/logs/%x-%j.out
+#SBATCH --output=slurm-%x-%j.out
 set -euo pipefail
-REPO=/home/pdjadhav/16831/play2perfect
-PY=/project/community/pdjadhav/superdex_venv/bin/python
-OUT=${OUT:-/home/pdjadhav/16831/p2p_results/superdex}   # results on /home: /project/community is purged
-BK=/home/pdjadhav/16831/p2p_backup
-declare -A CKPT=(
-  [released]=$REPO/pretrained_assembly/tight_insertion/model.pth
-  [bptt32]=$BK/0_bptt32_tight_insertion_s42_long/final_model.pth
-  [hist12]=$BK/0_hist12_tight_insertion_s42_long/final_model.pth
-)
+REPO=${REPO:-${SLURM_SUBMIT_DIR:-$PWD}}
+source "$REPO/scripts/paths.sh"   # paths, python, checkpoints (CKPT)
+PY=$SUPERDEX_PY
+OUT=${OUT:-$RESULTS/superdex}
 EPISODES=${EPISODES:-200}
 WORKERS=$(( SLURM_CPUS_PER_TASK / 2 ))
 cd "$REPO"

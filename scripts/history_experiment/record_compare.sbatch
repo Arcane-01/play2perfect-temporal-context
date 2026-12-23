@@ -10,7 +10,7 @@
 #SBATCH --mem=96G
 #SBATCH --time=01:30:00
 set -euo pipefail
-source "${REPO:-/home/pdjadhav/16831/play2perfect}/scripts/history_experiment/common.sh"
+source "${REPO:-${SLURM_SUBMIT_DIR:-$PWD}}/scripts/history_experiment/common.sh"
 cd "$REPO"
 
 TAG=${TAG:-obsdelay10}

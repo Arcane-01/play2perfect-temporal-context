@@ -105,7 +105,7 @@ def hole_boxes(widen: float = 0.0):
     return out
 
 
-HULL_CACHE = Path.home() / "16831/cache/superdex_hulls"
+HULL_CACHE = Path(os.environ.get("WORK", Path(__file__).resolve().parents[1] / "work")) / "cache/superdex_hulls"
 
 
 def _hull_file(shape_file: str) -> str:

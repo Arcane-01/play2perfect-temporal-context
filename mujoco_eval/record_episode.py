@@ -5,8 +5,8 @@ Each panel is the same episode run_eval.py scores for that seed / condition. Wri
 
     python mujoco_eval/record_episode.py --seed 1031 --cond nominal \
         --policy Released=pretrained_assembly/tight_insertion/model.pth \
-        --policy History-12=~/16831/p2p_backup/0_hist12_tight_insertion_s42_long/final_model.pth \
-        --out ~/16831/mujoco_vis/sidebyside_nominal_seed1031.mp4
+        --policy History-12=pretrained_memory/hist12_tight_insertion/model.pth \
+        --out work/mujoco_vis/sidebyside_nominal_seed1031.mp4
 """
 
 from __future__ import annotations

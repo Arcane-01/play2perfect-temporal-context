@@ -2,7 +2,8 @@
 # GIFs (1200 px and 960 px wide) next to each compare_env*.mp4 given; skips ones already made.
 #   bash scripts/history_experiment/make_gifs.sh renders/cases/*/compare_env*.mp4
 set -euo pipefail
-FF=$(/home/pdjadhav/16831/play2perfect/.venv_isaacsim/bin/python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())")
+REPO=$(cd "$(dirname "$0")/../.." && pwd)
+FF=$("${PY:-$REPO/.venv_isaacsim/bin/python}" -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())")
 for f in "$@"; do
   for w in 1200 960; do
     g="${f%.mp4}_${w}.gif"

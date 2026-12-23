@@ -14,7 +14,7 @@
 #SBATCH --time=23:00:00
 #SBATCH --requeue
 set -euo pipefail
-source "${REPO:-/home/pdjadhav/16831/play2perfect}/scripts/history_experiment/common.sh"
+source "${REPO:-${SLURM_SUBMIT_DIR:-$PWD}}/scripts/history_experiment/common.sh"
 cd "$REPO"
 
 : "${VARIANT:?set VARIANT}" "${PROBLEM:?set PROBLEM}"
@@ -33,24 +33,26 @@ OVR=$(variant_overrides "$VARIANT")
 # submit_all.sh CHAIN=n) resume this run's own latest checkpoint: optimizer, counters, env state.
 LATEST="$OUT/$NAME/last/model.pth"   # rl_games rewrites this every 200 epochs (nn/$NAME.pth = best-reward)
 
-# Persistent copy of LATEST outside /project (see BACKUP_DIR in common.sh). Restore it first if
+# Optional persistent copy of LATEST (only if BACKUP_DIR is set, see common.sh). Restore it first if
 # the run dir was purged; then refresh it every 20 min while training (only a file untouched for
 # 2+ minutes, so never one mid-write) and once more when training has exited.
-BK="$BACKUP_DIR/$NAME/last_model.pth"
-mkdir -p "$(dirname "$BK")"
-if [ ! -f "$LATEST" ] && [ -f "$BK" ]; then
-  echo "restoring $LATEST from backup $BK"; mkdir -p "$(dirname "$LATEST")"; cp "$BK" "$LATEST"
+if [ -n "$BACKUP_DIR" ]; then
+  BK="$BACKUP_DIR/$NAME/last_model.pth"
+  mkdir -p "$(dirname "$BK")"
+  if [ ! -f "$LATEST" ] && [ -f "$BK" ]; then
+    echo "restoring $LATEST from backup $BK"; mkdir -p "$(dirname "$LATEST")"; cp "$BK" "$LATEST"
+  fi
+  backup_ckpt() {  # $1=now: skip the "settled for 2 min" check (trainer has exited)
+    [ -f "$LATEST" ] || return 0
+    [ "${1:-}" = now ] || [ -n "$(find "$LATEST" -mmin +2)" ] || return 0
+    cmp -s "$LATEST" "$BK" && return 0
+    cp "$LATEST" "$BK.tmp" && mv "$BK.tmp" "$BK" && echo "backed up $LATEST -> $BK ($(date +%H:%M))"
+  }
+  ( while sleep 1200; do backup_ckpt; done ) &
+  BK_PID=$!
+  trap 'kill $BK_PID 2>/dev/null; backup_ckpt now' EXIT
+  trap 'exit 143' TERM
 fi
-backup_ckpt() {  # $1=now: skip the "settled for 2 min" check (trainer has exited)
-  [ -f "$LATEST" ] || return 0
-  [ "${1:-}" = now ] || [ -n "$(find "$LATEST" -mmin +2)" ] || return 0
-  cmp -s "$LATEST" "$BK" && return 0
-  cp "$LATEST" "$BK.tmp" && mv "$BK.tmp" "$BK" && echo "backed up $LATEST -> $BK ($(date +%H:%M))"
-}
-( while sleep 1200; do backup_ckpt; done ) &
-BK_PID=$!
-trap 'kill $BK_PID 2>/dev/null; backup_ckpt now' EXIT
-trap 'exit 143' TERM
 # INIT_CKPT: start a NEW run (its own RUN_TAG dir) from another run's checkpoint, e.g. to extend
 # a finished run without touching its files. INIT_MODE=resume keeps optimizer + frame counter.
 if [ -f "$LATEST" ]; then

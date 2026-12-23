@@ -6,7 +6,7 @@ joint-target sequence with the peg, hole and table moved out of reach ("free spa
 positions, so joint tracking can be compared between simulators without contact.
 
     python mujoco_eval/dump_rollout.py --ckpt pretrained_assembly/tight_insertion/model.pth \
-        --seeds 1001 1002 --out ~/16831/p2p_results/diag/mujoco
+        --seeds 1001 1002 --out work/diag/mujoco
 """
 
 from __future__ import annotations

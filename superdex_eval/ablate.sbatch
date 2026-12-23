@@ -5,23 +5,15 @@
 #   contact penalty ramp 1 mm -> 0.1 mm (smoothing 0.5 -> 0.05 mm) with 4x substeps (480 Hz)
 #   hull    robot links collide as convex hulls (as PhysX and MuJoCo) instead of open-mesh SDFs
 #   clear   hole clearance 0.5 -> 2 mm per side
-#SBATCH --partition=preempt
-#SBATCH --account=fdumbgen
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=64G
 #SBATCH --time=04:00:00
 #SBATCH --requeue
-#SBATCH --exclude=orchard-community-3
-#SBATCH --output=/home/pdjadhav/16831/p2p_results/superdex_ablate/logs/%x-%j.out
+#SBATCH --output=slurm-%x-%j.out
 set -euo pipefail
-REPO=/home/pdjadhav/16831/play2perfect
-PY=/project/community/pdjadhav/superdex_venv/bin/python
-BK=/home/pdjadhav/16831/p2p_backup
-declare -A CKPT=(
-  [released]=$REPO/pretrained_assembly/tight_insertion/model.pth
-  [bptt32]=$BK/0_bptt32_tight_insertion_s42_long/final_model.pth
-  [hist12]=$BK/0_hist12_tight_insertion_s42_long/final_model.pth
-)
+REPO=${REPO:-${SLURM_SUBMIT_DIR:-$PWD}}
+source "$REPO/scripts/paths.sh"   # paths, python, checkpoints (CKPT)
+PY=$SUPERDEX_PY
 declare -A PHYS=(
   [fric]="--phys fingertip_friction=2.0"
   [contact]="--phys smoothing=5e-05 --phys substeps=8"
@@ -29,7 +21,7 @@ declare -A PHYS=(
   [clear]="--phys hole_widen=0.0015"
 )
 ABL=${ABL:?set ABL to one of ${!PHYS[*]}}
-OUT=/home/pdjadhav/16831/p2p_results/superdex_ablate/$ABL     # results on /home: /project/community is purged
+OUT=${OUT:-$RESULTS/superdex_ablate/$ABL}
 COND=${COND:-nominal}
 EPISODES=${EPISODES:-200}
 WORKERS=$(( SLURM_CPUS_PER_TASK / 2 ))

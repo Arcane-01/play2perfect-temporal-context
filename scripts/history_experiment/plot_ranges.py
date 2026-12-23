@@ -14,7 +14,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-EXP = Path(os.environ.get("EXP_ROOT", "/project/community/pdjadhav/play2perfect/history_experiment"))
+EXP = Path(os.environ.get("EXP_ROOT", Path(__file__).resolve().parents[2] / "work/history_experiment"))
 
 # (label, training value, largest tested value, range text); bars scaled to the tested max.
 GROUPS = [

@@ -1,14 +1,15 @@
 """Print MuJoCo zero-shot success rates next to SuperDex and Isaac (same policies, conditions, seeds).
 
-    python mujoco_eval/summarize.py ~/16831/p2p_results/mujoco
+    python mujoco_eval/summarize.py [results/mujoco]
 """
 
+import os
 import json
 import math
 import sys
 from pathlib import Path
 
-R = Path("/home/pdjadhav/16831/p2p_results")
+R = Path(os.environ.get("RESULTS", Path(__file__).resolve().parents[1] / "work/results"))
 mj = Path(sys.argv[1]) if len(sys.argv) > 1 else R / "mujoco"
 POL = {"released": "0_baseline_tight_insertion_sreleased", "bptt32": "0_bptt32_tight_insertion_s42_long",
        "hist12": "0_hist12_tight_insertion_s42_long"}
