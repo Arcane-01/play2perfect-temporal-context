@@ -28,27 +28,12 @@
     }
     .teaser video, .result-video { width: 100%; border-radius: 10px; display: block; }
     .result-video { margin: 0.5rem 0 0.25rem; }
+    details summary { cursor: pointer; margin: 0.5rem 0; }
     .figure-caption { color: #555; font-size: 0.95rem; margin-top: 0.4rem; }
     .content .table td, .content .table th { text-align: right; font-variant-numeric: tabular-nums; }
     .content .table td:first-child, .content .table th:first-child,
     .content .table td:nth-child(2), .content .table th:nth-child(2) { text-align: left; }
-    .viz-root { position: relative; margin: 1rem 0 0.5rem; }
-    .legend { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; font-size: 0.9rem; margin: 0 0 6px; }
-    .legend span { display: inline-flex; align-items: center; gap: 6px; }
-    .legend i { width: 18px; height: 2px; display: inline-block; border-radius: 1px; }
-    .panels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .panel-svg svg { width: 100%; height: auto; display: block; overflow: visible; }
-    .panel-title { font-size: 0.92rem; font-weight: 600; margin: 0 0 2px 36px; }
-    .panel-title span { font-weight: 400; color: var(--text-secondary); }
-    .axis text { fill: var(--text-secondary); font-size: 11px; }
-    .grid line { stroke: var(--rule); stroke-width: 1; }
-    .tip {
-      position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--rule);
-      border-radius: 6px; padding: 6px 9px; font-size: 0.82rem; line-height: 1.4; box-shadow: 0 2px 8px rgba(0,0,0,.08);
-      opacity: 0; transition: opacity .08s; white-space: nowrap;
-    }
-    .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
-    @media (max-width: 640px) { .panels { grid-template-columns: 1fr; } }
+
   </style>
 </head>
 <body>
@@ -278,17 +263,11 @@
           </p>
         </div>
 
-        <div class="viz-root" id="delay-chart">
-          <div class="legend" aria-hidden="true">
-            <span><i style="background:var(--series-2)"></i>Released</span>
-            <span><i style="background:var(--series-1)"></i>LSTM-32</span>
-            <span><i style="background:var(--series-3)"></i>History-12</span>
-          </div>
-          <div class="panels"></div>
-          <div class="tip" role="status"></div>
-        </div>
-        <p class="figure-caption has-text-centered">Success rate on tight insertion as the maximum
-          observation delay grows (the first point is the training range).</p>
+        <img src="media/blog/results_bars.png" alt="Bar charts of tight-insertion success rate for Released, LSTM-32 and History-12 under training conditions, observation delay 0-5 and 0-9, and action delay 0-5, in Isaac, MuJoCo and SuperDex" style="margin-top:0.5rem">
+        <p class="figure-caption has-text-centered">Success rate (%) on tight insertion under the training
+          conditions and with larger observation and action delays, in Isaac and zero-shot in MuJoCo and
+          SuperDex (dense).</p>
+
 
         <div class="content has-text-justified" style="margin-top:1.25rem">
           <p>
@@ -322,6 +301,8 @@
             there is little incentive to rely on the explicit history.
           </p>
 
+          <details>
+          <summary><b>Full results table</b> (all six conditions)</summary>
           <table class="table is-narrow is-fullwidth is-hoverable">
             <thead><tr><th>Condition</th><th>Simulator</th><th>Released</th><th>LSTM-32</th><th>History-12</th></tr></thead>
             <tbody id="full-table"></tbody>
@@ -329,6 +310,7 @@
           <p class="figure-caption">Success rate (%) on tight insertion; the best policy in each simulator
             is in bold. Each row changes one perturbation from its training value and keeps the rest of
             the training conditions.</p>
+          </details>
         </div>
       </div>
     </div>
@@ -417,58 +399,6 @@ for (const [cond, ...sims] of ROWS) {
   });
 }
 
-// Small multiples: success vs max observation delay (training 0-2, 0-5, 0-9 steps)
-const X = [{ steps: 2, label: "0–2" }, { steps: 5, label: "0–5" }, { steps: 9, label: "0–9" }];
-const OBS_ROWS = [0, 3, 4];
-const NS = "http://www.w3.org/2000/svg";
-const W = 300, H = 230, M = { l: 36, r: 12, t: 8, b: 34 };
-const xs = st => M.l + (st - 2) / 7 * (W - M.l - M.r);
-const ys = v => M.t + (1 - v / 100) * (H - M.t - M.b);
-const root = document.getElementById("delay-chart");
-const tip = root.querySelector(".tip");
-const el = (tag, attrs, parent) => {
-  const e = document.createElementNS(NS, tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  parent && parent.appendChild(e);
-  return e;
-};
-SIMS.forEach((sim, s) => {
-  const panel = document.createElement("div");
-  panel.className = "panel-svg";
-  panel.innerHTML = `<div class="panel-title">${sim} <span>${s ? "(zero-shot)" : "(training)"}</span></div>`;
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
-    "aria-label": `${sim}: success rate versus observation delay for Released, LSTM-32 and History-12` }, panel);
-  const grid = el("g", { class: "grid" }, svg), axis = el("g", { class: "axis" }, svg);
-  for (const v of [0, 25, 50, 75, 100]) {
-    el("line", { x1: M.l, x2: W - M.r, y1: ys(v), y2: ys(v) }, grid);
-    el("text", { x: M.l - 6, y: ys(v) + 4, "text-anchor": "end" }, axis).textContent = v;
-  }
-  X.forEach(x => { el("text", { x: xs(x.steps), y: H - M.b + 16, "text-anchor": "middle" }, axis).textContent = x.label; });
-  el("text", { x: (M.l + W - M.r) / 2, y: H - 4, "text-anchor": "middle" }, axis).textContent = "max observation delay (steps)";
-  const series = POLICIES.map((p, i) => ({ ...p, vals: OBS_ROWS.map(r => ROWS[r][1 + s][i]) }));
-  for (const sr of series) {
-    const d = sr.vals.map((v, j) => `${j ? "L" : "M"}${xs(X[j].steps)},${ys(v)}`).join(" ");
-    el("path", { d, fill: "none", stroke: sr.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
-    sr.vals.forEach((v, j) => el("circle", { cx: xs(X[j].steps), cy: ys(v), r: 4, fill: sr.color, stroke: "var(--surface-1)", "stroke-width": 2 }, svg));
-  }
-  const hair = el("line", { y1: M.t, y2: H - M.b, stroke: "var(--text-secondary)", "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0 }, svg);
-  X.forEach((x, j) => {
-    const half = (W - M.l - M.r) / 7 * 1.6;
-    const hit = el("rect", { x: xs(x.steps) - half, y: M.t, width: 2 * half, height: H - M.t - M.b, fill: "transparent" }, svg);
-    hit.addEventListener("mouseenter", () => {
-      hair.setAttribute("x1", xs(x.steps)); hair.setAttribute("x2", xs(x.steps)); hair.setAttribute("opacity", 1);
-      tip.innerHTML = `<b>${sim}</b>, delay ${x.label} steps (≤${Math.round(x.steps / 60 * 1000)} ms)<br>` +
-        [...series].sort((a, b) => b.vals[j] - a.vals[j])
-          .map(sr => `<span class="swatch" style="background:${sr.color}"></span> ${sr.name}: ${sr.vals[j].toFixed(1)}%`).join("<br>");
-      const rb = root.getBoundingClientRect(), hb = hit.getBoundingClientRect();
-      tip.style.left = Math.min(hb.left - rb.left + hb.width / 2 + 10, rb.width - 200) + "px";
-      tip.style.top = (hb.top - rb.top + 30) + "px";
-      tip.style.opacity = 1;
-    });
-    hit.addEventListener("mouseleave", () => { tip.style.opacity = 0; hair.setAttribute("opacity", 0); });
-  });
-  root.querySelector(".panels").appendChild(panel);
-});
 </script>
 </body>
 </html>
