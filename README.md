@@ -1,5 +1,7 @@
 # Play2Perfect with Memory: Delay-Robust Dexterous Insertion and Sim-to-Sim Transfer
 
+**[Blog post](https://arcane-01.github.io/play2perfect/)** · [Checkpoints](https://github.com/Arcane-01/play2perfect/releases/tag/v1.0) · [Full results](docs/memory_and_sim2sim.md)
+
 This is a fork of [Play2Perfect](https://arxiv.org/abs/2606.26428) (Lum, Kedia et al., 2026),
 which pretrains a dexterous arm-hand policy with RL on task-agnostic "play" and then fine-tunes
 it on precise assembly. It adds:
