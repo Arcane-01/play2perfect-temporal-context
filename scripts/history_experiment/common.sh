@@ -8,7 +8,10 @@ EXP_ROOT=${EXP_ROOT:-/project/community/pdjadhav/play2perfect/history_experiment
 CKPT_DIR=$EXP_ROOT/checkpoints
 RUN_DIR=$EXP_ROOT/runs
 LOG_DIR=$EXP_ROOT/slurm_logs
-EVAL_DIR=$EXP_ROOT/eval
+EVAL_DIR=${EVAL_DIR:-$EXP_ROOT/eval}
+# /project/community is purged regularly: train.sbatch copies each run's latest checkpoint
+# here (small, persistent) and resumes from it if the run dir on /project has been wiped.
+BACKUP_DIR=${BACKUP_DIR:-/home/pdjadhav/16831/p2p_backup}
 
 PARTITION=${PARTITION:-advanced}
 ACCOUNT=${ACCOUNT:-fdumbgen}

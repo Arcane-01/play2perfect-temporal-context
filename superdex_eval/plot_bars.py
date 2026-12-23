@@ -51,13 +51,13 @@ def load(f: Path):
     return k / max(len(valid), 1), k, len(valid)
 
 
-def figure(d: Path, suffix: str, title: str, out: Path):
+def figure(d: Path, suffix: str, title: str, out: Path, counts: bool = True):
     files = [d / f"{p}_{suffix}.json" for p, _, _ in POLICIES]
     if not all(f.exists() and "success_rate" in json.loads(f.read_text()) for f in files):
         print("skip (not finished):", d.name, suffix)
         return None
     bars = [(label, col, *load(f)) for f, (p, label, col) in zip(files, POLICIES)]
-    plot_h(bars, title, out)
+    plot_h(bars, title, out, counts)
     return out
 
 
@@ -80,13 +80,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--results", type=Path, default=Path.home() / "16831/p2p_results")
     ap.add_argument("--out", type=Path, default=Path.home() / "16831/p2p_results/plots")
+    ap.add_argument("--sims", nargs="+", default=list(SIM_NAME), choices=list(SIM_NAME))
+    ap.add_argument("--no-counts", action="store_true", help="show only the %%, not successes/total")
     args = ap.parse_args()
-    for sim, name in SIM_NAME.items():
+    counts = not args.no_counts
+    for sim in args.sims:
+        name = SIM_NAME[sim]
         out = args.out / sim
         out.mkdir(parents=True, exist_ok=True)
-        conds = [figure(args.results / sim, c, f"{name}: {t}", out / f"{i:02d}_{c}.png")
+        conds = [figure(args.results / sim, c, f"{name}: {t}", out / f"{i:02d}_{c}.png", counts)
                  for i, (c, t) in enumerate(CONDS)]
-        checks = [figure(args.results / d, "nominal", f"{name}: {t}", out / f"check_{Path(d).name}.png")
+        checks = [figure(args.results / d, "nominal", f"{name}: {t}", out / f"check_{Path(d).name}.png", counts)
                   for d, t in CHECKS[sim]]
         conds, checks = [c for c in conds if c], [c for c in checks if c]
         contact_sheet(conds, out / "all_conditions.png")

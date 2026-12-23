@@ -3,6 +3,7 @@
 #   bash scripts/history_experiment/submit_all.sh
 #   VARIANTS="baseline hist4" SEEDS="42" bash scripts/history_experiment/submit_all.sh
 #   DRY=1 bash scripts/history_experiment/submit_all.sh   # print sbatch commands only
+#   EXCLUDE=orchard-community-3 bash ...                  # keep jobs off these nodes
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
 
@@ -17,7 +18,7 @@ mkdir -p "$LOG_DIR"
 for p in $PROBLEMS; do for v in $VARIANTS; do for s in $SEEDS; do
   cmd=(sbatch --parsable --partition="$PARTITION" --account="$ACCOUNT"
        --job-name="p2p-${v}-${p}-s${s}" --output="$LOG_DIR/%x-%j.out"
-       --export="ALL,VARIANT=$v,PROBLEM=$p,SEED=$s"
+       --export="ALL,VARIANT=$v,PROBLEM=$p,SEED=$s" ${EXCLUDE:+--exclude=$EXCLUDE}
        "$REPO/scripts/history_experiment/train.sbatch")
   # CHAIN=n queues n back-to-back jobs per run (each resumes the previous one's last/model.pth),
   # for budgets longer than one job's time limit.
