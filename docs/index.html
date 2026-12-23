@@ -29,6 +29,8 @@
     .teaser video, .result-video { width: 100%; border-radius: 10px; display: block; }
     .result-video { margin: 0.5rem 0 0.25rem; }
     details summary { cursor: pointer; margin: 0.5rem 0; }
+    .cite { white-space: nowrap; }
+    .references li { margin-bottom: 0.4rem; }
     .figure-caption { color: #555; font-size: 0.95rem; margin-top: 0.4rem; }
     .content .table td, .content .table th { text-align: right; font-variant-numeric: tabular-nums; }
     .content .table td:first-child, .content .table th:first-child,
@@ -136,7 +138,7 @@
         <h2 class="title is-3">Background</h2>
         <div class="content has-text-justified">
           <p>
-            <a href="https://arxiv.org/abs/2606.26428">Play2Perfect</a> learns a general dexterous
+            <a href="https://arxiv.org/abs/2606.26428">Play2Perfect</a> <a class="cite" href="#ref1">[1]</a> learns a general dexterous
             controller through task-agnostic "play" in simulation, producing a reusable manipulation prior.
             Play is formulated as a goal-conditioned RL problem, with the policy receiving robot
             proprioception, current and target object poses, and object geometry. The robot learns to
@@ -145,13 +147,13 @@
             rotations which encourages in-hand manipulation rather than simple arm movements with fixed
             grasps. For fine-tuning, each assembly task is specified by a CAD design containing rigid
             parts and their final poses, and decomposed into a sequence of insertion steps. Both play
-            pretraining and assembly fine-tuning use Split and Aggregate Policy Gradients.
+            pretraining and assembly fine-tuning use Split and Aggregate Policy Gradients <a class="cite" href="#ref2">[2]</a>.
           </p>
           <p>
             Memory also matters more as dexterous tasks get harder, because the current observation alone
             is often not enough to tell what state the system is in or what the robot should do next. For
             example, when a hand reorients an object, the fingers regularly hide it from the cameras, and
-            the policy has to rely on where the object was a moment ago and how it has been moving.
+            the policy has to rely on where the object was a moment ago and how it has been moving <a class="cite" href="#ref3">[3]</a>.
           </p>
         </div>
 
@@ -159,12 +161,12 @@
         <div class="content has-text-justified">
           <p>
             Many learned in-hand manipulation policies use some form of history. OpenAI's Rubik's cube
-            policy and DeXtreme use LSTM policies trained with domain randomization, so that the policy
+            policy <a class="cite" href="#ref3">[3]</a> and DeXtreme <a class="cite" href="#ref4">[4]</a> use LSTM policies trained with domain randomization, so that the policy
             can infer the physical parameters of each episode from its recent history and adapt to the
-            real hand. HORA performs in-hand object rotation using a history of joint positions and
+            real hand. HORA <a class="cite" href="#ref5">[5]</a> performs in-hand object rotation using a history of joint positions and
             previous actions. Its adaptation module processes this history to infer object properties,
             such as size, mass, and friction. For delays specifically, adding past observations and
-            actions to the state is the standard way to make a delayed decision problem Markov again.
+            actions to the state is the standard way to make a delayed decision problem Markov again <a class="cite" href="#ref6">[6]</a>.
             The released Play2Perfect policy also has an LSTM, but it is trained with truncated
             backpropagation through time (BPTT) over only 16 steps, potentially limiting the temporal
             dependencies it can learn to exploit.
@@ -331,6 +333,20 @@
       </div>
     </div>
 
+  </div>
+</section>
+
+<section class="section" id="References">
+  <div class="container is-max-desktop content">
+    <h2 class="title">References</h2>
+    <ol class="references">
+      <li id="ref1">T. G. W. Lum, K. Kedia, C. K. Liu, and J. Bohg. Play2Perfect: What Matters in Dexterous Play Pretraining for Precise Assembly? arXiv:2606.26428, 2026. <a href="https://arxiv.org/abs/2606.26428">[link]</a></li>
+      <li id="ref2">J. Singla, A. Agarwal, and D. Pathak. SAPG: Split and Aggregate Policy Gradients. In <i>International Conference on Machine Learning (ICML)</i>, 2024. <a href="https://arxiv.org/abs/2407.20230">[link]</a></li>
+      <li id="ref3">OpenAI, I. Akkaya, M. Andrychowicz, M. Chociej, M. Litwin, B. McGrew, A. Petron, A. Paino, M. Plappert, G. Powell, R. Ribas, et al. Solving Rubik's Cube with a Robot Hand. arXiv:1910.07113, 2019. <a href="https://arxiv.org/abs/1910.07113">[link]</a></li>
+      <li id="ref4">A. Handa, A. Allshire, V. Makoviychuk, A. Petrenko, R. Singh, J. Liu, D. Makoviichuk, K. Van Wyk, A. Zhurkevich, B. Sundaralingam, Y. Narang, et al. DeXtreme: Transfer of Agile In-hand Manipulation from Simulation to Reality. In <i>IEEE International Conference on Robotics and Automation (ICRA)</i>, 2023. <a href="https://arxiv.org/abs/2210.13702">[link]</a></li>
+      <li id="ref5">H. Qi, A. Kumar, R. Calandra, Y. Ma, and J. Malik. In-Hand Object Rotation via Rapid Motor Adaptation. In <i>Conference on Robot Learning (CoRL)</i>, 2022. <a href="https://arxiv.org/abs/2210.04887">[link]</a></li>
+      <li id="ref6">K. V. Katsikopoulos and S. E. Engelbrecht. Markov Decision Processes with Delays and Asynchronous Cost Collection. <i>IEEE Transactions on Automatic Control</i>, 48(4):568&ndash;574, 2003. <a href="https://doi.org/10.1109/TAC.2003.809799">[link]</a></li>
+    </ol>
   </div>
 </section>
 
