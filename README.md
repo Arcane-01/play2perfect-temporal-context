@@ -11,7 +11,7 @@ it on precise assembly. It adds:
   last 12 observations and actions (**History-12**). Both are much more robust to sensing and
   actuation delays than the released policy.
 - **Zero-shot sim-to-sim evaluation** of the Isaac Lab-trained policies in **MuJoCo** and
-  **SuperDex**, including a dense-mesh SuperDex setup for accurate contact on precise insertion.
+  **SuperDex**.
 
 <p align="center"><img src="docs/media/three_sims.jpg" alt="The same tight-insertion policy in Isaac Lab (training), MuJoCo and SuperDex" width="100%"></p>
 <p align="center"><sub>The same tight-insertion policy in Isaac Lab (where it was trained), MuJoCo and SuperDex.</sub></p>
@@ -64,7 +64,7 @@ COND=obsdelay10 EPISODES=256 sbatch superdex_eval/isaac_starts.sbatch
 |---|---|
 | [`scripts/history_experiment/`](scripts/history_experiment/) | Training the memory variants (Slurm), checkpoint padding/export, Isaac Lab robustness sweep, plots and renders |
 | [`mujoco_eval/`](mujoco_eval/) | MuJoCo scene of the tight-insertion task, zero-shot evaluation, physics ablations, episode recording |
-| [`superdex_eval/`](superdex_eval/) | SuperDex scene (coarse and dense meshes), evaluation from Isaac's recorded start states, ablations, Rerun visualization |
+| [`superdex_eval/`](superdex_eval/) | SuperDex scene, evaluation from Isaac's recorded start states, ablations, Rerun visualization |
 | [`scripts/paths.sh`](scripts/paths.sh) | Paths shared by the eval scripts (results dir, Python environments, checkpoints) |
 | [`docs/memory_and_sim2sim.md`](docs/memory_and_sim2sim.md) | Results, method details and full instructions |
 | [`download_checkpoints.py`](download_checkpoints.py) | New `--what memory` option (checkpoints are attached to the [v1.0 release](https://github.com/Arcane-01/play2perfect/releases/tag/v1.0)) |
