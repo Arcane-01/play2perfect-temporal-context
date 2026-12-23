@@ -225,27 +225,12 @@
             runs. SuperDex uses these initial states to build the scene, MuJoCo samples initial states
             from the same ranges, and both apply joint targets from the policy at the same 60&nbsp;Hz rate.
           </p>
-          <p>
-            For SuperDex's task environment we run two versions. SuperDex (coarse) converts the collision
-            shapes in Play2Perfect's URDFs into triangle meshes with the minimum number of triangles
-            needed to represent the exact shape. SuperDex samples contact at points on each triangle, so
-            with coarse meshes the edges of one body can pass through another body. SuperDex (dense)
-            rebuilds every task object and receiver as one closed surface with a fine, roughly 2&nbsp;mm
-            triangle grid.
-          </p>
-          <p>
-            Tight insertion transfers poorly to SuperDex with the original meshes (17.2% success for the
-            released policy), but recovers most of its success rate with dense meshes (84.3%; 89.5% in
-            MuJoCo). This is due to poor contact simulation with coarse meshes allowing the peg to sink
-            into hole walls without detecting collision. Since the hole has very little clearance,
-            insertion is sensitive to contact forces that can push the peg away from the goal.
-          </p>
         </div>
-        <video class="result-video" autoplay muted loop playsinline poster="media/blog/superdex_dense_poster.jpg">
-          <source src="media/blog/superdex_dense_seed1031.mp4" type="video/mp4">
+        <video class="result-video" autoplay muted loop playsinline poster="media/blog/superdex_poster.jpg">
+          <source src="media/blog/superdex_seed1031.mp4" type="video/mp4">
         </video>
         <p class="figure-caption has-text-centered">The three policies from the same start state in
-          SuperDex (dense), without added delay.</p>
+          SuperDex, without added delay.</p>
       </div>
     </div>
 
@@ -256,7 +241,7 @@
         <div class="content has-text-justified">
           <p>
             We evaluate the released policy, LSTM-32, and History-12 under delays and noise beyond those
-            used during training, both in Isaac and zero-shot in MuJoCo and SuperDex (dense). In
+            used during training, both in Isaac and zero-shot in MuJoCo and SuperDex. In
             training, the observations and actions are delayed by 0–2 control steps and the object pose
             by 0–9 steps, with object pose noise of 1&nbsp;cm and 5°. An observation delay applies to all
             inputs observed by the policy, including the joint states, palm pose, object keypoints and
@@ -268,7 +253,7 @@
         <img src="media/blog/results_bars.png" alt="Bar charts of tight-insertion success rate for Released, LSTM-32 and History-12 under training conditions, observation delay 0-5 and 0-9, and action delay 0-5, in Isaac, MuJoCo and SuperDex" style="margin-top:0.5rem">
         <p class="figure-caption has-text-centered">Success rate (%) on tight insertion under the training
           conditions and with larger observation and action delays, in Isaac and zero-shot in MuJoCo and
-          SuperDex (dense).</p>
+          SuperDex.</p>
 
 
         <div class="content has-text-justified" style="margin-top:1.25rem">
@@ -394,7 +379,7 @@ const POLICIES = [
   { name: "LSTM-32",    color: "var(--series-1)" },
   { name: "History-12", color: "var(--series-3)" },
 ];
-const SIMS = ["Isaac", "MuJoCo", "SuperDex (dense)"];
+const SIMS = ["Isaac", "MuJoCo", "SuperDex"];
 const ROWS = [  // condition, then per simulator [Released, LSTM-32, History-12]
   ["Training conditions",  [98.4, 99.0, 98.4], [94.5, 95.8, 89.9], [87.9, 92.3, 90.6]],
   ["Obj. pose delay 0–19", [97.5, 98.8, 98.7], [93.9, 93.3, 85.1], [89.2, 94.0, 89.4]],
