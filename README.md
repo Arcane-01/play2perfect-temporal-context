@@ -4,7 +4,8 @@
 
 This is a fork of [Play2Perfect](https://arxiv.org/abs/2606.26428) (Lum, Kedia et al., 2026),
 which pretrains a dexterous arm-hand policy with RL on task-agnostic "play" and then fine-tunes
-it on precise assembly. It adds:
+it on precise assembly. It was done as a course project for 16-831 Introduction to Robot Learning
+at Carnegie Mellon University (Fall 2026), and adds:
 
 - **Memory variants** of the tight-insertion policy (0.5 mm clearance): one trained with a 32-step
   LSTM window instead of 16 (**LSTM-32**), and one that also receives an explicit history of the
