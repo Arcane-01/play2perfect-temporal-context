@@ -62,10 +62,7 @@ COND=obsdelay10 EPISODES=256 sbatch superdex_eval/isaac_starts.sbatch
 | [`docs/memory_and_sim2sim.md`](docs/memory_and_sim2sim.md) | Results, method details and full instructions |
 | [`download_checkpoints.py`](download_checkpoints.py) | New `--what memory` option |
 
-This work was done for a CMU 16-831 (Introduction to Robot Learning) course project by Prajyot
-Jadhav, Preetika Verma, Shrita Singh and Yihui Jin. The dense-mesh SuperDex setup follows Shrita
-Singh's sim-to-sim work. If you use this code, please cite the original Play2Perfect paper
-([citation](#citation)).
+If you use this code, please cite the original Play2Perfect paper ([citation](#citation)).
 
 ---
 

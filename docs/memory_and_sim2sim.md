@@ -8,8 +8,6 @@ This fork extends Play2Perfect's tight-insertion task with two questions:
 2. **Do the Isaac Lab-trained policies transfer to other simulators?** We evaluate the released
    policy and both memory variants zero-shot in MuJoCo and SuperDex.
 
-This was done as part of a CMU 16-831 (Introduction to Robot Learning) course project.
-
 <p align="center"><img src="media/three_sims.jpg" alt="The tight-insertion policy in Isaac Lab, MuJoCo and SuperDex" width="100%"></p>
 
 ## Policies
@@ -158,7 +156,6 @@ SuperDex gap.
 
 ## Credits
 
-Course project team: Prajyot Jadhav, Preetika Verma, Shrita Singh, Yihui Jin. The dense-mesh
-SuperDex setup follows Shrita Singh's sim-to-sim work. Everything outside
+Everything outside
 `scripts/history_experiment/`, `mujoco_eval/` and `superdex_eval/` is from the original
 [Play2Perfect](https://arxiv.org/abs/2606.26428) release (MIT license).
