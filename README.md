@@ -21,10 +21,10 @@ Tight-insertion success rate (%) under training conditions and with observation 
 
 | Condition | Simulator | Released | LSTM-32 | History-12 |
 |---|---|:-:|:-:|:-:|
-| Training conditions | Isaac Lab | 98.4 | 98.2 | 98.2 |
+| Training conditions | Isaac Lab | 98.4 | **99.0** | 98.4 |
 | | MuJoCo | 94.5 | **95.8** | 89.9 |
 | | SuperDex | 87.9 | **92.3** | 90.6 |
-| Obs. delay 0–9 steps | Isaac Lab | 27.9 | **70.1** | 57.1 |
+| Obs. delay 0–9 steps | Isaac Lab | 27.9 | **77.0** | 59.0 |
 | | MuJoCo | 46.1 | **73.9** | 60.6 |
 | | SuperDex | 26.6 | 40.7 | **41.7** |
 
