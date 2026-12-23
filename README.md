@@ -40,11 +40,16 @@ Install Isaac Lab as in the [original instructions](#installation), then:
 python download_checkpoints.py --what play       # Stage-1 play policy
 python download_checkpoints.py --what assembly   # released policies (baseline)
 python download_checkpoints.py --what memory     # LSTM-32, History-12, Isaac start states
+                                                 # (from this repo's v1.0 release)
 
 # Watch a memory policy in the interactive viewer (http://localhost:8080)
 python evaluation/eval_isaacsim.py \
   --checkpoint-path pretrained_memory/lstm32_tight_insertion/model.pth \
   --problem tight_insertion --port 8080
+# History-12 also needs its 12-step observation history turned on:
+python evaluation/eval_isaacsim.py \
+  --checkpoint-path pretrained_memory/hist12_tight_insertion/model.pth \
+  --problem tight_insertion --port 8080 --override env.obs.history_len 12
 
 # Zero-shot evaluation in MuJoCo / SuperDex (Slurm, CPU; see the docs for the environments)
 sbatch mujoco_eval/eval.sbatch
@@ -60,7 +65,7 @@ COND=obsdelay10 EPISODES=256 sbatch superdex_eval/isaac_starts.sbatch
 | [`superdex_eval/`](superdex_eval/) | SuperDex scene (coarse and dense meshes), evaluation from Isaac's recorded start states, ablations, Rerun visualization |
 | [`scripts/paths.sh`](scripts/paths.sh) | Paths shared by the eval scripts (results dir, Python environments, checkpoints) |
 | [`docs/memory_and_sim2sim.md`](docs/memory_and_sim2sim.md) | Results, method details and full instructions |
-| [`download_checkpoints.py`](download_checkpoints.py) | New `--what memory` option |
+| [`download_checkpoints.py`](download_checkpoints.py) | New `--what memory` option (checkpoints are attached to the [v1.0 release](https://github.com/Arcane-01/play2perfect/releases/tag/v1.0)) |
 
 If you use this code, please cite the original Play2Perfect paper ([citation](#citation)).
 

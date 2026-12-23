@@ -30,9 +30,10 @@ from typing import List, Optional
 import tyro
 
 DEFAULT_REPO_ID = "Kushal20/play2perfect-checkpoints"
-# Memory variants of the tight-insertion policy (this fork), and the Isaac start states that the
-# SuperDex eval replays.
-MEMORY_REPO_ID = "Arcane-01/play2perfect-memory"
+# Memory variants of the tight-insertion policy (this fork) and the Isaac start states that the
+# SuperDex eval replays, attached to a GitHub release of this fork. Each policy file
+# <name>.pth is saved as pretrained_memory/<name>/model.pth.
+MEMORY_RELEASE_URL = "https://github.com/Arcane-01/play2perfect/releases/download/v1.0"
 MEMORY_DIR = "pretrained_memory"
 MEMORY_POLICIES = ["lstm32_tight_insertion", "hist12_tight_insertion"]
 ISAAC_STARTS = "isaac_ref_tight_insertion_n1024_s0.npz"
@@ -79,8 +80,8 @@ class DownloadArgs:
     """Robot whose checkpoints to fetch: kuka_sharpa or flexiv_wuji_right_human_like."""
     what: str = "all"
     """Which checkpoints to fetch: 'all' (play + assembly), 'play', 'assembly', or 'memory'."""
-    memory_repo_id: str = MEMORY_REPO_ID
-    """Hugging Face model repo holding the memory-variant checkpoints (--what memory)."""
+    memory_release_url: str = MEMORY_RELEASE_URL
+    """GitHub release holding the memory-variant checkpoints (--what memory)."""
     problems: Optional[List[str]] = None
     """Subset of assembly problem keys to download (defaults to all released for the robot)."""
 
@@ -101,30 +102,41 @@ def _fetch(repo_id: str, subdir: str, dest: Path) -> None:
     shutil.rmtree(staging)
 
 
-def _download_memory(repo_id: str) -> None:
-    out = REPO_ROOT / MEMORY_DIR
-    for name in MEMORY_POLICIES:
-        if (out / name / "model.pth").is_file():
-            print(f"[skip] {name}: already at {out / name}")
-            continue
-        print(f"[download] {name} <- {repo_id}/{name}")
-        _fetch(repo_id, name, out / name)
-        print(f"  -> {out / name}")
-    if (out / ISAAC_STARTS).is_file():
-        print(f"[skip] Isaac start states already at {out / ISAAC_STARTS}")
-    else:
-        from huggingface_hub import hf_hub_download
+def _download_file(url: str, dest: Path) -> None:
+    """Download ``url`` to ``dest`` (via a .part file, so an interrupted download is not kept)."""
+    import urllib.request
 
-        print(f"[download] Isaac start states <- {repo_id}/{ISAAC_STARTS}")
-        hf_hub_download(repo_id=repo_id, filename=ISAAC_STARTS, local_dir=str(out))
-        print(f"  -> {out / ISAAC_STARTS}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(dest.name + ".part")
+    with urllib.request.urlopen(url) as r, open(part, "wb") as f:
+        total, done = int(r.headers.get("Content-Length", 0)), 0
+        while chunk := r.read(1 << 20):
+            f.write(chunk)
+            done += len(chunk)
+            if total:
+                print(f"\r  {done / 1e6:.0f}/{total / 1e6:.0f} MB", end="", flush=True)
+    print()
+    part.rename(dest)
+
+
+def _download_memory(release_url: str) -> None:
+    out = REPO_ROOT / MEMORY_DIR
+    files = [(f"{n}.pth", out / n / "model.pth") for n in MEMORY_POLICIES]
+    files.append((ISAAC_STARTS, out / ISAAC_STARTS))
+    for name, dest in files:
+        if dest.is_file():
+            print(f"[skip] {name}: already at {dest}")
+            continue
+        print(f"[download] {name} <- {release_url}/{name}")
+        _download_file(f"{release_url}/{name}", dest)
+        print(f"  -> {dest}")
 
 
 def run_download(args: DownloadArgs) -> None:
     if args.what not in ("all", "play", "assembly", "memory"):
         raise ValueError(f"--what must be all|play|assembly|memory, got {args.what!r}")
     if args.what == "memory":
-        _download_memory(args.memory_repo_id)
+        _download_memory(args.memory_release_url)
         print("DONE!")
         return
     if args.robot not in ROBOTS:

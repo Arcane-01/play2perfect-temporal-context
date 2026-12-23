@@ -71,6 +71,14 @@ python download_checkpoints.py --what assembly   # released policies (Released b
 python download_checkpoints.py --what memory     # LSTM-32, History-12, Isaac start states
 ```
 
+The memory checkpoints are attached to this repo's
+[v1.0 release](https://github.com/Arcane-01/play2perfect/releases/tag/v1.0) (with SHA-256 sums)
+and are saved to `pretrained_memory/<name>/model.pth`. In Isaac Lab, LSTM-32 runs like the released
+policy. History-12 needs its observation history turned on: `--override env.obs.history_len 12`
+for `evaluation/eval_isaacsim.py`, or `--override env.obs.history_len=12` for
+`evaluation/eval_offline.py`. The MuJoCo and SuperDex evaluations read the input size from the
+checkpoint and need no extra flags.
+
 The MuJoCo and SuperDex evaluations are CPU-only and use their own Python environments:
 
 ```bash
