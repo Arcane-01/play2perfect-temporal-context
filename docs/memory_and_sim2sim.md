@@ -32,14 +32,26 @@ and keeps the rest of the training randomization. In training, observations and 
 delayed by 0–2 control steps and the object pose by 0–9 steps (policy at 60 Hz, so 9 steps =
 150 ms), with object-pose noise of 1 cm / 5°.
 
-| Condition | Isaac Rel. | Isaac L-32 | Isaac H-12 | MuJoCo Rel. | MuJoCo L-32 | MuJoCo H-12 | SuperDex Rel. | SuperDex L-32 | SuperDex H-12 |
-|---|---|---|---|---|---|---|---|---|---|
-| Training conditions | 98.4 | **99.0** | 98.4 | 94.5 | **95.8** | 89.9 | 87.9 | **92.3** | 90.6 |
-| Obj. pose delay 0–19 | 97.5 | **98.8** | 98.7 | **93.9** | 93.3 | 85.1 | 89.2 | **94.0** | 89.4 |
-| Obj. pose noise 3× | 97.8 | **98.6** | 98.0 | 94.5 | **95.2** | 89.1 | 80.7 | **93.7** | 91.6 |
-| Obs. delay 0–5 | 83.1 | **97.5** | 95.2 | 86.0 | **89.1** | 83.2 | 57.3 | 79.2 | **80.5** |
-| Obs. delay 0–9 | 27.9 | **77.0** | 59.0 | 46.1 | **73.9** | 60.6 | 26.6 | 40.7 | **41.7** |
-| Action delay 0–5 | 86.2 | **97.9** | 97.2 | 88.3 | **94.5** | 87.6 | 69.7 | **88.0** | 83.4 |
+| Condition | Simulator | Released | LSTM-32 | History-12 |
+|---|---|:-:|:-:|:-:|
+| Training conditions | Isaac Lab | 98.4 | **99.0** | 98.4 |
+|  | MuJoCo | 94.5 | **95.8** | 89.9 |
+|  | SuperDex | 87.9 | **92.3** | 90.6 |
+| Obj. pose delay 0–19 | Isaac Lab | 97.5 | **98.8** | 98.7 |
+|  | MuJoCo | **93.9** | 93.3 | 85.1 |
+|  | SuperDex | 89.2 | **94.0** | 89.4 |
+| Obj. pose noise 3× | Isaac Lab | 97.8 | **98.6** | 98.0 |
+|  | MuJoCo | 94.5 | **95.2** | 89.1 |
+|  | SuperDex | 80.7 | **93.7** | 91.6 |
+| Obs. delay 0–5 | Isaac Lab | 83.1 | **97.5** | 95.2 |
+|  | MuJoCo | 86.0 | **89.1** | 83.2 |
+|  | SuperDex | 57.3 | 79.2 | **80.5** |
+| Obs. delay 0–9 | Isaac Lab | 27.9 | **77.0** | 59.0 |
+|  | MuJoCo | 46.1 | **73.9** | 60.6 |
+|  | SuperDex | 26.6 | 40.7 | **41.7** |
+| Action delay 0–5 | Isaac Lab | 86.2 | **97.9** | 97.2 |
+|  | MuJoCo | 88.3 | **94.5** | 87.6 |
+|  | SuperDex | 69.7 | **88.0** | 83.4 |
 
 Isaac: 1024 episodes; MuJoCo: 200 sampled initial states; SuperDex: Isaac's first 256 recorded
 start states, dense meshes. Episodes that end within 100 steps without success (bad
