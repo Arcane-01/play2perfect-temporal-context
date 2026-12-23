@@ -1,267 +1,411 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Giving a Dexterous Insertion Policy a Longer Memory</title>
-<meta name="description" content="Making a Play2Perfect dexterous insertion policy robust to sensing and actuation delays with a longer LSTM window or explicit observation history, tested zero-shot in Isaac Lab, MuJoCo and SuperDex.">
-<meta property="og:title" content="Giving a Dexterous Insertion Policy a Longer Memory">
-<meta property="og:description" content="A longer LSTM window or an explicit observation history makes a dexterous peg-insertion policy much more robust to latency, in Isaac Lab and zero-shot in MuJoCo and SuperDex.">
-<meta property="og:image" content="media/blog/isaac_obsdelay10_poster.jpg">
-<style>
-  :root {
-    color-scheme: light;
-    --surface-1: #ffffff;
-    --surface-2: #f6f6f4;
-    --text-primary: #191919;
-    --text-secondary: #666666;
-    --rule: #e3e3e0;
-    --link: #1f5fae;
-    --series-1: #257de0;   /* LSTM-32 */
-    --series-2: #f47230;   /* Released */
-    --series-3: #00b894;   /* History-12 */
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--surface-1); color: var(--text-primary);
-    font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  }
-  main { max-width: 760px; margin: 0 auto; padding: 48px 22px 80px; }
-  .wide { width: min(1100px, calc(100vw - 32px)); margin-left: 50%; transform: translateX(-50%); }
-  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 10px; letter-spacing: -0.01em; }
-  h2 { font-size: 1.35rem; margin: 52px 0 10px; }
-  h3 { font-size: 1.05rem; margin: 28px 0 6px; }
-  p { margin: 0 0 16px; }
-  a { color: var(--link); }
-  .byline { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 18px; }
-  .links { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 28px; }
-  .links a {
-    text-decoration: none; color: var(--text-primary); border: 1px solid var(--rule);
-    border-radius: 999px; padding: 5px 14px; font-size: 0.92rem; background: var(--surface-2);
-  }
-  .links a:hover { border-color: var(--text-secondary); }
-  figure { margin: 26px 0; }
-  figure img, figure video { width: 100%; display: block; border-radius: 8px; }
-  figcaption { color: var(--text-secondary); font-size: 0.9rem; margin-top: 8px; line-height: 1.5; }
-  .tldr { background: var(--surface-2); border-radius: 8px; padding: 16px 20px; margin: 8px 0 8px; }
-  .tldr p:last-child { margin-bottom: 0; }
-  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0 22px; }
-  .card { border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; }
-  .card h3 { margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
-  .card p { margin: 0; font-size: 0.95rem; }
-  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
-  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
-  th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--rule); }
-  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
-  thead th { color: var(--text-secondary); font-weight: 600; }
-  details { margin: 14px 0 22px; }
-  summary { cursor: pointer; color: var(--link); }
-  .muted { color: var(--text-secondary); }
-  .placeholder {
-    border: 1px dashed var(--rule); border-radius: 8px; padding: 40px 16px; text-align: center;
-    color: var(--text-secondary); font-size: 0.95rem;
-  }
-  /* chart */
-  .viz-root { position: relative; }
-  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.9rem; margin: 0 0 6px; color: var(--text-primary); }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .legend i { width: 18px; height: 2px; display: inline-block; border-radius: 1px; }
-  .panels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .panel svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .panel-title { font-size: 0.92rem; font-weight: 600; margin: 0 0 2px 36px; }
-  .axis text { fill: var(--text-secondary); font-size: 11px; }
-  .grid line { stroke: var(--rule); stroke-width: 1; }
-  .tip {
-    position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--rule);
-    border-radius: 6px; padding: 6px 9px; font-size: 0.82rem; line-height: 1.4; box-shadow: 0 2px 8px rgba(0,0,0,.08);
-    opacity: 0; transition: opacity .08s; white-space: nowrap; color: var(--text-primary);
-  }
-  .tip b { font-weight: 600; }
-  @media (max-width: 640px) {
-    .cards, .panels { grid-template-columns: 1fr; }
-    h1 { font-size: 1.7rem; }
-  }
-  footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule); color: var(--text-secondary); font-size: 0.88rem; }
-</style>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="A longer LSTM window or an explicit observation history makes a Play2Perfect dexterous insertion policy much more robust to sensing and actuation delays, in Isaac Lab and zero-shot in MuJoCo and SuperDex.">
+  <meta name="keywords" content="Play2Perfect, dexterous manipulation, reinforcement learning, memory, LSTM, latency, sim-to-sim, MuJoCo, SuperDex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giving a Dexterous Insertion Policy a Longer Memory</title>
+  <meta property="og:title" content="Giving a Dexterous Insertion Policy a Longer Memory">
+  <meta property="og:description" content="Memory makes a Play2Perfect dexterous insertion policy much more robust to latency, in Isaac Lab and zero-shot in MuJoCo and SuperDex.">
+  <meta property="og:image" content="media/blog/isaac_obsdelay10_poster.jpg">
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+
+  <style>
+    :root {
+      --surface-1: #ffffff;
+      --text-secondary: #666666;
+      --rule: #e3e3e0;
+      --series-1: #257de0;   /* LSTM-32 */
+      --series-2: #f47230;   /* Released */
+      --series-3: #00b894;   /* History-12 */
+    }
+    .teaser video, .result-video { width: 100%; border-radius: 10px; display: block; }
+    .result-video { margin: 0.5rem 0 0.25rem; }
+    .figure-caption { color: #555; font-size: 0.95rem; margin-top: 0.4rem; }
+    .content .table td, .content .table th { text-align: right; font-variant-numeric: tabular-nums; }
+    .content .table td:first-child, .content .table th:first-child,
+    .content .table td:nth-child(2), .content .table th:nth-child(2) { text-align: left; }
+    .viz-root { position: relative; margin: 1rem 0 0.5rem; }
+    .legend { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; font-size: 0.9rem; margin: 0 0 6px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 18px; height: 2px; display: inline-block; border-radius: 1px; }
+    .panels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .panel-svg svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .panel-title { font-size: 0.92rem; font-weight: 600; margin: 0 0 2px 36px; }
+    .panel-title span { font-weight: 400; color: var(--text-secondary); }
+    .axis text { fill: var(--text-secondary); font-size: 11px; }
+    .grid line { stroke: var(--rule); stroke-width: 1; }
+    .tip {
+      position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--rule);
+      border-radius: 6px; padding: 6px 9px; font-size: 0.82rem; line-height: 1.4; box-shadow: 0 2px 8px rgba(0,0,0,.08);
+      opacity: 0; transition: opacity .08s; white-space: nowrap;
+    }
+    .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+    @media (max-width: 640px) { .panels { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
-<main>
 
-<h1>Giving a Dexterous Insertion Policy a Longer Memory</h1>
-<div class="byline">Prajyot Jadhav · Carnegie Mellon University · December 2026</div>
-<div class="links">
-  <a href="https://github.com/Arcane-01/play2perfect">Code</a>
-  <a href="https://github.com/Arcane-01/play2perfect/releases/tag/v1.0">Checkpoints</a>
-  <a href="https://github.com/Arcane-01/play2perfect/blob/main/docs/memory_and_sim2sim.md">Full results &amp; instructions</a>
-  <a href="https://arxiv.org/abs/2606.26428">Play2Perfect paper</a>
-</div>
-
-<figure class="wide">
-  <video src="media/blog/isaac_obsdelay10_env007.mp4" poster="media/blog/isaac_obsdelay10_poster.jpg" autoplay muted loop playsinline></video>
-  <figcaption>Tight insertion in Isaac Lab with observations delayed by up to 150&nbsp;ms, from the same
-  start state (rendered in Blender). The released policy over-corrects and drops the peg; the two
-  memory variants insert it.</figcaption>
-</figure>
-
-<div class="tldr">
-  <p><b>Summary.</b> A dexterous peg-insertion policy trained with RL in Isaac Lab breaks down when its
-  observations arrive late. Training it with a longer LSTM window, or feeding it its recent history
-  directly, keeps it working under much larger delays. The gain holds when the policies are moved,
-  without retraining, to two other simulators, MuJoCo and SuperDex.</p>
-</div>
-
-<h2>Background</h2>
-<p><a href="https://arxiv.org/abs/2606.26428">Play2Perfect</a> trains a single policy for a KUKA arm
-with a 22-joint Sharpa hand in two stages. First the policy learns general manipulation through
-task-agnostic "play": picking up hundreds of different objects and moving them through random 6D goal
-poses. It is then fine-tuned with RL on individual assembly tasks. I worked on one of them, tight
-insertion: the hand has to pick up an L-shaped peg and insert it into a hole with 0.5&nbsp;mm of clearance.</p>
-
-<p>The released policy is very good at this in simulation, at about 97% success. But the policy
-assumes that what it observes is close to the current state of the world. On a real robot, joint
-readings, object poses from cameras and motor commands all arrive with some latency, and the latency
-varies. Play2Perfect randomizes delays during training, but only over small ranges: up to 2 control
-steps for observations and actions (33&nbsp;ms at 60&nbsp;Hz) and up to 9 steps for the object pose.
-I wanted to know what happens beyond that range, and whether giving the policy more memory helps.</p>
-
-<h2>Two ways to add memory</h2>
-<p>The released policy already has an LSTM, but it is trained with backpropagation through time over
-only 16 steps. In principle an LSTM can carry information for longer than that. In practice it has to
-learn what to keep, and with short training windows and short training delays it has little reason to
-look far back. I fine-tuned two variants, both starting from the same play policy as the released one
-and trained for the same number of environment steps (about 27 billion):</p>
-
-<div class="cards">
-  <div class="card">
-    <h3><span class="swatch" style="background:var(--series-1)"></span>LSTM-32</h3>
-    <p>Same network, trained over 32-step windows instead of 16. Gradients now flow across twice as
-    many steps, which makes longer dependencies easier to learn.</p>
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">Giving a Dexterous Insertion Policy a Longer Memory</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="https://github.com/Arcane-01">Prajyot Jadhav</a></span>
+          </div>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">Carnegie Mellon University</span>
+          </div>
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="https://github.com/Arcane-01/play2perfect" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://github.com/Arcane-01/play2perfect/releases/tag/v1.0" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-download"></i></span><span>Checkpoints</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://github.com/Arcane-01/play2perfect/blob/main/docs/memory_and_sim2sim.md" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-table"></i></span><span>Results</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2606.26428" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span><span>Play2Perfect</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="card">
-    <h3><span class="swatch" style="background:var(--series-3)"></span>History-12</h3>
-    <p>Also receives the last 12 steps of the object keypoints (relative to the goal and to the palm)
-    and its own previous actions as direct inputs, so it doesn't depend on what the LSTM state retains.</p>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <video autoplay muted loop playsinline poster="media/blog/isaac_obsdelay10_poster.jpg">
+        <source src="media/blog/isaac_obsdelay10_env007.mp4" type="video/mp4">
+      </video>
+      <h2 class="subtitle has-text-centered">
+        With up to 150&nbsp;ms of observation delay, the released policy drops the peg, while the two
+        memory variants insert it (Isaac Lab, rendered in Blender).
+      </h2>
+    </div>
   </div>
-</div>
+</section>
 
-<p>For History-12, the weights for the new inputs start at zero. At the start of fine-tuning it
-therefore behaves exactly like the play policy, and it learns to use the history only as far as that
-helps.</p>
-
-<h2>Results under delay</h2>
-<p>I evaluated all three policies with delays and noise larger than in training, changing one
-perturbation at a time and keeping the rest of the training randomization. The clearest effect is
-with observation delay, which delays everything the policy sees: joint states, palm pose, object
-keypoints and its previous actions.</p>
-
-<figure class="wide viz-root" id="delay-chart">
-  <div class="legend" aria-hidden="true">
-    <span><i style="background:var(--series-2)"></i>Released</span>
-    <span><i style="background:var(--series-1)"></i>LSTM-32</span>
-    <span><i style="background:var(--series-3)"></i>History-12</span>
+<section class="section">
+  <div class="container is-max-desktop">
+    <!-- Abstract -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Precise assembly with a multi-fingered hand is hard to learn with reinforcement learning,
+            because the reward depends only on the final object pose and contact dynamics are complex.
+            Play2Perfect addresses this by pretraining a task-agnostic dexterous policy on "play", moving
+            diverse objects to arbitrary 6D goal poses, and then fine-tuning it on each assembly task.
+          </p>
+          <p>
+            The policy also assumes that its observations are close to the current state of the world.
+            On a real robot, sensor readings and motor commands can arrive with some delay, and object
+            poses estimated from vision can also be delayed and noisy. Play2Perfect randomizes these
+            delays during training, but the ranges are small, and real latency can be larger. In this
+            work we test whether adding memory to the Play2Perfect policy makes it more robust to delays
+            larger than those seen during training, and whether it helps with sim2sim transfer.
+          </p>
+          <p>
+            We evaluate the policies zero-shot in MuJoCo and SuperDex to test how well they transfer
+            beyond the simulator they were trained in. A longer LSTM window or explicit history made the
+            policy much more robust to observation and action delays, and this robustness held in MuJoCo
+            and SuperDex as well.
+          </p>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="panels"></div>
-  <div class="tip" role="status"></div>
-  <figcaption>Tight-insertion success rate as the maximum observation delay grows, in the training
-  simulator (Isaac Lab) and zero-shot in MuJoCo and SuperDex. The first point is the training range
-  (0–2 steps). One control step is 1/60&nbsp;s, so 9 steps is 150&nbsp;ms.</figcaption>
-</figure>
+</section>
 
-<p>Under the training conditions all three policies perform about the same. As the delay grows,
-the released policy collapses, to 28% success in Isaac Lab at up to 150&nbsp;ms, while LSTM-32 still
-succeeds 77% of the time. Action delay shows the same pattern, though less extreme. Larger delays or
-noise on the object pose alone barely matter; once the peg is in the hand, the policy can rely on
-its joint states and palm pose.</p>
+<section class="section">
+  <div class="container is-max-desktop">
 
-<p>Explicit history helps too, but it mostly does not beat the longer LSTM window. History-12 has to
-learn to use its history inputs from scratch during fine-tuning, whereas LSTM-32 builds on a recurrent
-state that was already trained during play. And because the training delays are short, the current
-observation is usually good enough, so there is little pressure to rely on the history.</p>
+    <!-- Background -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Background</h2>
+        <div class="content has-text-justified">
+          <p>
+            <a href="https://arxiv.org/abs/2606.26428">Play2Perfect</a> learns a general dexterous
+            controller through task-agnostic "play" in simulation, producing a reusable manipulation prior.
+            Play is formulated as a goal-conditioned RL problem, with the policy receiving robot
+            proprioception, current and target object poses, and object geometry. The robot learns to
+            manipulate objects through randomized sequences of 6D goal poses, beginning with grasping and
+            lifting and followed by in-hand pose control. The goal sequence involves significant object
+            rotations which encourages in-hand manipulation rather than simple arm movements with fixed
+            grasps. For fine-tuning, each assembly task is specified by a CAD design containing rigid
+            parts and their final poses, and decomposed into a sequence of insertion steps. Both play
+            pretraining and assembly fine-tuning use Split and Aggregate Policy Gradients.
+          </p>
+          <p>
+            Memory also matters more as dexterous tasks get harder, because the current observation alone
+            is often not enough to tell what state the system is in or what the robot should do next. For
+            example, when a hand reorients an object, the fingers regularly hide it from the cameras, and
+            the policy has to rely on where the object was a moment ago and how it has been moving.
+          </p>
+        </div>
 
-<details>
-  <summary>All conditions, all simulators</summary>
-  <table>
-    <thead><tr><th>Condition</th><th>Simulator</th><th>Released</th><th>LSTM-32</th><th>History-12</th></tr></thead>
-    <tbody id="full-table"></tbody>
-  </table>
-  <p class="muted" style="font-size:0.88rem;margin-top:8px">Success rate (%). Each row changes one
-  perturbation from its training value. Isaac Lab: 1024 episodes. MuJoCo: 200 initial states sampled
-  from the same ranges. SuperDex: Isaac's first 256 recorded start states. Episodes that end within
-  100 steps without success are excluded, as in Play2Perfect.</p>
-</details>
+        <h3 class="title is-4">Temporal memory in dexterous manipulation</h3>
+        <div class="content has-text-justified">
+          <p>
+            Many learned in-hand manipulation policies use some form of history. OpenAI's Rubik's cube
+            policy and DeXtreme use LSTM policies trained with domain randomization, so that the policy
+            can infer the physical parameters of each episode from its recent history and adapt to the
+            real hand. HORA performs in-hand object rotation using a history of joint positions and
+            previous actions. Its adaptation module processes this history to infer object properties,
+            such as size, mass, and friction. For delays specifically, adding past observations and
+            actions to the state is the standard way to make a delayed decision problem Markov again.
+            The released Play2Perfect policy also has an LSTM, but it is trained with truncated
+            backpropagation through time (BPTT) over only 16 steps, potentially limiting the temporal
+            dependencies it can learn to exploit.
+          </p>
+        </div>
+      </div>
+    </div>
 
-<h2>Do the policies work in other simulators?</h2>
-<p>A policy that only works in the simulator it was trained in may be exploiting that simulator's
-particular contact model. Precise insertion is almost entirely about contact, so I ran the policies,
-unchanged, in two other simulators: <b>MuJoCo</b>, an optimization-based simulator with soft contacts,
-and <b>SuperDex</b>, a contact-first simulator built for tactile sensing. Both run the policy at the
-same 60&nbsp;Hz as Isaac Lab.</p>
+    <!-- Method -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Memory variants</h2>
+        <div class="content has-text-justified">
+          <p>
+            The tight-insertion policy has to place a peg in a hole with 0.5&nbsp;mm of clearance. During
+            training, observations and actions are delayed by up to 2 control steps and the object pose
+            by up to 9. Starting from the Play2Perfect play policy, we fine-tune two variants on this
+            task. <b>LSTM-32</b> keeps the network unchanged but uses a 32-step BPTT window instead of 16.
+            <b>History-12</b> additionally gives the actor the last 12 steps of each of three inputs: the
+            object keypoints relative to the goal, keypoints relative to the palm and the previous action
+            targets. The weights associated with these new inputs start at zero, so at the start of
+            fine-tuning History-12 behaves exactly like the play policy.
+          </p>
+          <p>
+            An LSTM can in principle retain information from earlier inputs, but it has to learn which
+            ones matter and the short training delays give it little reason to look far back. A longer
+            BPTT window lets gradients flow across more steps, making longer dependencies easier to
+            learn. Explicit history takes a different approach by providing recent inputs directly to
+            the actor, so nothing depends on what the recurrent state retains, although the policy still
+            has to learn to use them.
+          </p>
+        </div>
+      </div>
+    </div>
 
-<figure class="wide">
-  <img src="media/three_sims.jpg" alt="The tight-insertion policy in Isaac Lab, MuJoCo and SuperDex">
-  <figcaption>The released tight-insertion policy in Isaac Lab (where it was trained, rendered in
-  Blender), MuJoCo and SuperDex.</figcaption>
-</figure>
+    <!-- Sim-to-sim setup -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Sim-to-sim transfer</h2>
+        <img src="media/three_sims.jpg" alt="The tight-insertion policy in Isaac Lab, MuJoCo and SuperDex" style="border-radius:10px">
+        <p class="figure-caption has-text-centered">The released Play2Perfect tight-insertion policy, trained in
+          Isaac Lab (left), executed zero-shot in MuJoCo (middle) and SuperDex (right).</p>
+        <div class="content has-text-justified" style="margin-top:1rem">
+          <p>
+            Play2Perfect is trained in Isaac Lab, an impulse-based rigid-body simulator that runs in
+            parallel on the GPU. We transfer the policies zero-shot to MuJoCo, an optimization-based
+            rigid-body simulator with soft contacts, and SuperDex, a contact-first, tactile-based
+            simulator that also supports deformable objects. Since precise assembly depends heavily on
+            contact, these transfers help us understand how much policy performance depends on the task
+            itself versus the contact model of the training simulator.
+          </p>
+          <p>
+            For sim2sim evaluation, our goal is to emulate the Play2Perfect evaluation as closely as
+            possible in MuJoCo and SuperDex. We run Play2Perfect's evaluation in Isaac Lab and save the
+            full starting state (joint positions, velocities, the tool, fixture and goal poses) for all
+            runs. SuperDex uses these initial states to build the scene, MuJoCo samples initial states
+            from the same ranges, and both apply joint targets from the policy at the same 60&nbsp;Hz rate.
+          </p>
+          <p>
+            For SuperDex's task environment we run two versions. SuperDex (coarse) converts the collision
+            shapes in Play2Perfect's URDFs into triangle meshes with the minimum number of triangles
+            needed to represent the exact shape. SuperDex samples contact at points on each triangle, so
+            with coarse meshes the edges of one body can pass through another body. SuperDex (dense)
+            rebuilds every task object and receiver as one closed surface with a fine, roughly 2&nbsp;mm
+            triangle grid.
+          </p>
+          <p>
+            Tight insertion transfers poorly to SuperDex with the original meshes (17.2% success for the
+            released policy), but recovers most of its success rate with dense meshes (84.3%; 89.5% in
+            MuJoCo). This is due to poor contact simulation with coarse meshes allowing the peg to sink
+            into hole walls without detecting collision. Since the hole has very little clearance,
+            insertion is sensitive to contact forces that can push the peg away from the goal.
+          </p>
+        </div>
+        <video class="result-video" autoplay muted loop playsinline poster="media/blog/superdex_dense_poster.jpg">
+          <source src="media/blog/superdex_dense_seed1031.mp4" type="video/mp4">
+        </video>
+        <p class="figure-caption has-text-centered">The three policies from the same start state in
+          SuperDex (dense), without added delay.</p>
+      </div>
+    </div>
 
-<p>In MuJoCo the policies transferred without any changes: the released policy succeeds about 90% of
-the time. SuperDex was the more interesting case. With the collision meshes taken directly from
-Play2Perfect, the released policy succeeded only 17% of the time. The cause turned out to be the
-meshes rather than the policy: SuperDex samples contact at points on each triangle, and the peg and
-hole were modelled with very few, large triangles, so the peg could pass through the hole walls.
-With the peg and hole rebuilt as dense meshes of about 2&nbsp;mm triangles, and a 0.1&nbsp;mm contact
-threshold, the released policy reaches 84%.</p>
+    <!-- Results -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Results</h2>
+        <div class="content has-text-justified">
+          <p>
+            We evaluate the released policy, LSTM-32, and History-12 under delays and noise beyond those
+            used during training, both in Isaac and zero-shot in MuJoCo and SuperDex (dense). In
+            training, the observations and actions are delayed by 0–2 control steps and the object pose
+            by 0–9 steps, with object pose noise of 1&nbsp;cm and 5°. An observation delay applies to all
+            inputs observed by the policy, including the joint states, palm pose, object keypoints and
+            previous actions, while an object pose delay applies only to the object pose. The policy runs
+            at 60&nbsp;Hz, so the longest observation delay we test (9 steps) is 150&nbsp;ms.
+          </p>
+        </div>
 
-<figure class="wide">
-  <video src="media/blog/superdex_dense_seed1031.mp4" poster="media/blog/superdex_dense_poster.jpg" autoplay muted loop playsinline></video>
-  <figcaption>The three policies from the same start state in SuperDex with the dense meshes, without
-  added delay (rendered in SuperDex Studio).</figcaption>
-</figure>
+        <div class="viz-root" id="delay-chart">
+          <div class="legend" aria-hidden="true">
+            <span><i style="background:var(--series-2)"></i>Released</span>
+            <span><i style="background:var(--series-1)"></i>LSTM-32</span>
+            <span><i style="background:var(--series-3)"></i>History-12</span>
+          </div>
+          <div class="panels"></div>
+          <div class="tip" role="status"></div>
+        </div>
+        <p class="figure-caption has-text-centered">Success rate on tight insertion as the maximum
+          observation delay grows (the first point is the training range).</p>
 
-<p>With both simulators set up, the robustness to delay carried over. In every simulator, both memory
-variants hold up much better than the released policy under observation and action delay (see the
-chart above). LSTM-32 is also the best policy under the plain training conditions in MuJoCo and
-SuperDex, which suggests that the longer memory helps it cope with unfamiliar dynamics as well as
-with latency.</p>
+        <div class="content has-text-justified" style="margin-top:1.25rem">
+          <p>
+            In Isaac, all three policies perform similarly under the training conditions. Under increased
+            observation and action delays, both memory variants generally outperform the released policy,
+            with LSTM-32 showing the most consistent improvements across simulators. The gap is largest
+            at the longest observation delay. Increasing the object-pose delay or noise has comparatively
+            little effect on performance. One possible explanation is that the policy can rely on other
+            inputs, such as joint states and palm pose, once the peg is grasped.
+          </p>
+        </div>
 
-<figure class="wide">
-  <video src="media/blog/mujoco_obsdelay10_seed1014.mp4" poster="media/blog/mujoco_obsdelay10_poster.jpg" autoplay muted loop playsinline></video>
-  <figcaption>The same effect zero-shot in MuJoCo, again with observations delayed by up to 150&nbsp;ms:
-  the released policy drops the peg, both memory variants insert it.</figcaption>
-</figure>
+        <video class="result-video" autoplay muted loop playsinline poster="media/blog/mujoco_obsdelay10_poster.jpg">
+          <source src="media/blog/mujoco_obsdelay10_seed1014.mp4" type="video/mp4">
+        </video>
+        <p class="figure-caption has-text-centered">Zero-shot in MuJoCo with up to 150&nbsp;ms of observation
+          delay: the released policy drops the peg, both memory variants insert it.</p>
 
-<h2>Limitations and next steps</h2>
-<p>All of this is in simulation, and the delays I test are randomized within a fixed range rather
-than measured on hardware. The obvious next step is to train with wider delay randomization, which
-should give the memory variants, especially History-12, a stronger reason to use their history, and
-then to test them on a real robot with measured latency. I only studied tight insertion; harder tasks
-in the Play2Perfect suite, like screwing a table leg, may depend on memory even more.</p>
+        <div class="content has-text-justified" style="margin-top:1.25rem">
+          <p>
+            Interestingly, LSTM-32 also achieves the best performance under the original training
+            conditions in MuJoCo and SuperDex, suggesting improved sim-to-sim transfer. Overall, these
+            results show that a longer memory substantially improves the policy's robustness to latency,
+            with these gains carrying over to simulators unseen during training.
+          </p>
+          <p>
+            Explicit history did not mostly outperform LSTM-32. A likely reason is that History-12 has to
+            learn to use its history inputs from scratch during fine-tuning, since their weights start at
+            zero, whereas LSTM-32 builds on a recurrent state that was already trained during pretraining.
+            The training delays are also short, so the current observation is usually good enough and
+            there is little incentive to rely on the explicit history.
+          </p>
 
-<footer>
-  This was my part of a CMU 16-831 (Introduction to Robot Learning) course project. It builds on the
-  <a href="https://arxiv.org/abs/2606.26428">Play2Perfect</a> code and checkpoints by Lum, Kedia,
-  Liu and Bohg. Code, checkpoints and instructions to reproduce everything are on
-  <a href="https://github.com/Arcane-01/play2perfect">GitHub</a>.
+          <table class="table is-narrow is-fullwidth is-hoverable">
+            <thead><tr><th>Condition</th><th>Simulator</th><th>Released</th><th>LSTM-32</th><th>History-12</th></tr></thead>
+            <tbody id="full-table"></tbody>
+          </table>
+          <p class="figure-caption">Success rate (%) on tight insertion; the best policy in each simulator
+            is in bold. Each row changes one perturbation from its training value and keeps the rest of
+            the training conditions.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Conclusion -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Conclusion and future work</h2>
+        <div class="content has-text-justified">
+          <p>
+            For downstream fine-tuning, memory made a clear difference: a longer LSTM window or explicit
+            history made the policy much more robust to observation and action delays, and this
+            robustness held in MuJoCo and SuperDex as well. Memory policies would likely benefit from
+            wider delay randomization during training, and should be tested on hardware with measured
+            latency.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <p>This work builds on Play2Perfect. If you use the code or checkpoints, please cite:</p>
+    <pre><code>@misc{lum2026play2perfectmattersdexterousplay,
+  title         = {Play2Perfect: What Matters in Dexterous Play Pretraining for Precise Assembly?},
+  author        = {Tyler Ga Wei Lum and Kushal Kedia and C. Karen Liu and Jeannette Bohg},
+  year          = {2026},
+  eprint        = {2606.26428},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2606.26428},
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <a class="icon-link" href="https://github.com/Arcane-01/play2perfect">
+        <i class="fab fa-github"></i>
+      </a>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered">
+          <p>
+            This website is adapted from the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>
+            project page, licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
 </footer>
-</main>
 
 <script>
-// Success rates (%), from the evaluation in the report.
+// Success rates (%) on tight insertion.
 const POLICIES = [
-  { key: "released", name: "Released",   color: "var(--series-2)" },
-  { key: "lstm32",   name: "LSTM-32",    color: "var(--series-1)" },
-  { key: "hist12",   name: "History-12", color: "var(--series-3)" },
+  { name: "Released",   color: "var(--series-2)" },
+  { name: "LSTM-32",    color: "var(--series-1)" },
+  { name: "History-12", color: "var(--series-3)" },
 ];
-const SIMS = ["Isaac Lab", "MuJoCo", "SuperDex"];
+const SIMS = ["Isaac", "MuJoCo", "SuperDex (dense)"];
 const ROWS = [  // condition, then per simulator [Released, LSTM-32, History-12]
-  ["Training conditions",   [98.4, 99.0, 98.4], [94.5, 95.8, 89.9], [87.9, 92.3, 90.6]],
-  ["Obj. pose delay 0–19",  [97.5, 98.8, 98.7], [93.9, 93.3, 85.1], [89.2, 94.0, 89.4]],
-  ["Obj. pose noise 3×",    [97.8, 98.6, 98.0], [94.5, 95.2, 89.1], [80.7, 93.7, 91.6]],
-  ["Obs. delay 0–5",        [83.1, 97.5, 95.2], [86.0, 89.1, 83.2], [57.3, 79.2, 80.5]],
-  ["Obs. delay 0–9",        [27.9, 77.0, 59.0], [46.1, 73.9, 60.6], [26.6, 40.7, 41.7]],
-  ["Action delay 0–5",      [86.2, 97.9, 97.2], [88.3, 94.5, 87.6], [69.7, 88.0, 83.4]],
+  ["Training conditions",  [98.4, 99.0, 98.4], [94.5, 95.8, 89.9], [87.9, 92.3, 90.6]],
+  ["Obj. pose delay 0–19", [97.5, 98.8, 98.7], [93.9, 93.3, 85.1], [89.2, 94.0, 89.4]],
+  ["Obj. pose noise 3×",   [97.8, 98.6, 98.0], [94.5, 95.2, 89.1], [80.7, 93.7, 91.6]],
+  ["Obs. delay 0–5",       [83.1, 97.5, 95.2], [86.0, 89.1, 83.2], [57.3, 79.2, 80.5]],
+  ["Obs. delay 0–9",       [27.9, 77.0, 59.0], [46.1, 73.9, 60.6], [26.6, 40.7, 41.7]],
+  ["Action delay 0–5",     [86.2, 97.9, 97.2], [88.3, 94.5, 87.6], [69.7, 88.0, 83.4]],
 ];
 
-// Full table
 const tbody = document.getElementById("full-table");
 for (const [cond, ...sims] of ROWS) {
   sims.forEach((vals, s) => {
@@ -288,11 +432,10 @@ const el = (tag, attrs, parent) => {
   parent && parent.appendChild(e);
   return e;
 };
-
 SIMS.forEach((sim, s) => {
   const panel = document.createElement("div");
-  panel.className = "panel";
-  panel.innerHTML = `<div class="panel-title">${sim}${s ? " <span class='muted' style='font-weight:400'>(zero-shot)</span>" : " <span class='muted' style='font-weight:400'>(training)</span>"}</div>`;
+  panel.className = "panel-svg";
+  panel.innerHTML = `<div class="panel-title">${sim} <span>${s ? "(zero-shot)" : "(training)"}</span></div>`;
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
     "aria-label": `${sim}: success rate versus observation delay for Released, LSTM-32 and History-12` }, panel);
   const grid = el("g", { class: "grid" }, svg), axis = el("g", { class: "axis" }, svg);
@@ -300,30 +443,25 @@ SIMS.forEach((sim, s) => {
     el("line", { x1: M.l, x2: W - M.r, y1: ys(v), y2: ys(v) }, grid);
     el("text", { x: M.l - 6, y: ys(v) + 4, "text-anchor": "end" }, axis).textContent = v;
   }
-  X.forEach(x => {
-    el("text", { x: xs(x.steps), y: H - M.b + 16, "text-anchor": "middle" }, axis).textContent = x.label;
-  });
+  X.forEach(x => { el("text", { x: xs(x.steps), y: H - M.b + 16, "text-anchor": "middle" }, axis).textContent = x.label; });
   el("text", { x: (M.l + W - M.r) / 2, y: H - 4, "text-anchor": "middle" }, axis).textContent = "max observation delay (steps)";
-
   const series = POLICIES.map((p, i) => ({ ...p, vals: OBS_ROWS.map(r => ROWS[r][1 + s][i]) }));
   for (const sr of series) {
     const d = sr.vals.map((v, j) => `${j ? "L" : "M"}${xs(X[j].steps)},${ys(v)}`).join(" ");
     el("path", { d, fill: "none", stroke: sr.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
     sr.vals.forEach((v, j) => el("circle", { cx: xs(X[j].steps), cy: ys(v), r: 4, fill: sr.color, stroke: "var(--surface-1)", "stroke-width": 2 }, svg));
   }
-  // hover: one column per delay level
   const hair = el("line", { y1: M.t, y2: H - M.b, stroke: "var(--text-secondary)", "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0 }, svg);
   X.forEach((x, j) => {
     const half = (W - M.l - M.r) / 7 * 1.6;
     const hit = el("rect", { x: xs(x.steps) - half, y: M.t, width: 2 * half, height: H - M.t - M.b, fill: "transparent" }, svg);
     hit.addEventListener("mouseenter", () => {
       hair.setAttribute("x1", xs(x.steps)); hair.setAttribute("x2", xs(x.steps)); hair.setAttribute("opacity", 1);
-      const ms = Math.round(x.steps / 60 * 1000);
-      tip.innerHTML = `<b>${sim}</b>, delay ${x.label} steps (≤${ms} ms)<br>` +
+      tip.innerHTML = `<b>${sim}</b>, delay ${x.label} steps (≤${Math.round(x.steps / 60 * 1000)} ms)<br>` +
         [...series].sort((a, b) => b.vals[j] - a.vals[j])
-          .map(sr => `<span class="swatch" style="background:${sr.color};width:9px;height:9px"></span> ${sr.name}: ${sr.vals[j].toFixed(1)}%`).join("<br>");
+          .map(sr => `<span class="swatch" style="background:${sr.color}"></span> ${sr.name}: ${sr.vals[j].toFixed(1)}%`).join("<br>");
       const rb = root.getBoundingClientRect(), hb = hit.getBoundingClientRect();
-      tip.style.left = Math.min(hb.left - rb.left + hb.width / 2 + 10, rb.width - 190) + "px";
+      tip.style.left = Math.min(hb.left - rb.left + hb.width / 2 + 10, rb.width - 200) + "px";
       tip.style.top = (hb.top - rb.top + 30) + "px";
       tip.style.opacity = 1;
     });
